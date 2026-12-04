@@ -1,9 +1,12 @@
 import Link from "next/link";
 
+/** The Polaris star in a 32 by 32 box, drawn clockwise from its top point. */
+export const STAR_PATH = "M16 2c.9 7.3 6.7 13.1 14 14-7.3.9-13.1 6.7-14 14-.9-7.3-6.7-13.1-14-14 7.3-.9 13.1-6.7 14-14Z";
+
 export function StarMark({ className = "size-6" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden className={className} fill="currentColor">
-      <path d="M16 2c.9 7.3 6.7 13.1 14 14-7.3.9-13.1 6.7-14 14-.9-7.3-6.7-13.1-14-14 7.3-.9 13.1-6.7 14-14Z" />
+      <path d={STAR_PATH} />
     </svg>
   );
 }

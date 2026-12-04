@@ -17,3 +17,14 @@ export function useMediaQuery(query: string) {
 export function useReducedMotionSafe() {
   return useMediaQuery("(prefers-reduced-motion: reduce)");
 }
+
+const noSubscribe = () => () => {};
+
+/** False in the server's markup and until the page's scripts have taken hold, then true. */
+export function useHydrated() {
+  return useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
+}

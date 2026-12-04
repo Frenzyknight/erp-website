@@ -20,7 +20,8 @@ const tile = "rounded-sm border border-line bg-white p-4";
 const cardTitle = "text-sub font-semibold text-muted";
 
 const n = (v: number, k: number) => Math.max(1, Math.round(v * k));
-const inr = (lakhs: number) => (lakhs >= 100 ? `₹${(lakhs / 100).toFixed(2)} Cr` : `₹${lakhs.toFixed(1)} L`);
+const inr = (lakhs: number) =>
+  lakhs >= 100 ? `₹${(lakhs / 100).toFixed(2)}\u00a0Cr` : `₹${lakhs.toFixed(1)}\u00a0L`;
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -201,6 +202,41 @@ function Widget({ id, k }: { id: ModuleId; k: number }) {
           <p className="mt-2 text-sub text-muted">Payroll ready for this month</p>
         </Card>
       );
+    case "logistics":
+      return (
+        <Card title="Dispatch and receiving">
+          <ul className="space-y-2.5">
+            {[
+              { v: "DN-2041 · Pune", s: "Dispatched", done: true },
+              { v: "DN-2042 · Surat", s: "Loading", done: false },
+              { v: "GRN-0618 · Steel coils", s: "Received", done: true },
+            ].map((r) => (
+              <li key={r.v} className="flex items-center gap-2 text-sub">
+                <span className="flex-1 truncate text-slate">{r.v}</span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                    r.done ? "bg-navy text-white" : "bg-tint text-navy"
+                  }`}
+                >
+                  {r.s}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      );
+    case "custom":
+      // There is nothing to show yet: the tile is an outline of a screen still to be designed.
+      return (
+        <Card title="Your custom module">
+          <div className="space-y-2 rounded-sm border border-dashed border-mist p-3">
+            {[72, 54, 38].map((w) => (
+              <div key={w} className="h-2 rounded-full bg-tint" style={{ width: `${w}%` }} />
+            ))}
+          </div>
+          <p className="mt-2 text-sub text-muted">Designed around your requirement</p>
+        </Card>
+      );
   }
 }
 
@@ -215,7 +251,7 @@ export function DashboardPreview({ modules, size }: { modules: ModuleId[]; size:
     id === "dashboards" || (tiles % 2 === 1 && index === widgets.length - 1);
 
   return (
-    <div className="overflow-hidden rounded-sm bg-surface">
+    <div className="overflow-hidden rounded-sm bg-surface tabular-nums">
       <div className="flex items-center gap-1.5 border-b border-line bg-white px-4 py-3">
         <span className="size-2.5 rounded-full bg-blue" />
         <span className="size-2.5 rounded-full bg-line" />
@@ -254,7 +290,7 @@ export function DashboardPreview({ modules, size }: { modules: ModuleId[]; size:
             {selected.length === 0 && (
               <div className="absolute inset-0 grid place-items-center p-6 text-center">
                 <div>
-                  <LayoutDashboard aria-hidden className="mx-auto size-7 text-muted" />
+                  <LayoutDashboard aria-hidden className="mx-auto size-6 text-muted" strokeWidth={1.5} />
                   <p className="mt-3 text-caption text-muted">Pick a module to start building your ERP.</p>
                 </div>
               </div>

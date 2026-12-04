@@ -15,8 +15,9 @@ export const navLinks = [
   { href: "/#consulting", label: "Consulting" },
 ];
 
+/* A sentence between a pair of ** is the one to stress: the rest of the paragraph is set back a little from it. */
 export const statements = {
-  home: "Most software asks your business to change the way it works. So teams keep side sheets and chat groups, you pay for features nobody uses, and management still waits for reports. We start from the other end: your process first, then the software.",
+  home: "**Most software forces your business to change how it works.** Your team keeps side sheets and chat groups, you pay for features no one uses, and managers still chase reports. **We start from the other end: your process first, then the software.**",
   erp: "Software that does not fit costs more than it saves. Teams work around it with side sheets and chat groups, and you pay for features nobody needs while the ones you do need are missing. Your business should not change to fit the software. The software should fit the business.",
 };
 
@@ -41,9 +42,11 @@ export type ModuleId =
   | "inventory"
   | "production"
   | "quality"
+  | "logistics"
   | "finance"
   | "hr"
-  | "dashboards";
+  | "dashboards"
+  | "custom";
 
 export const erpModules: {
   id: ModuleId;
@@ -82,6 +85,12 @@ export const erpModules: {
     features: ["Inspections", "Quality checks", "Records"],
   },
   {
+    id: "logistics",
+    name: "Logistics",
+    outcome: "Dispatch and receiving, on time and on record.",
+    features: ["Dispatch", "Receiving", "Delivery tracking"],
+  },
+  {
     id: "finance",
     name: "Finance & Accounts",
     outcome: "Cleaner books, faster collections.",
@@ -99,29 +108,193 @@ export const erpModules: {
     outcome: "A live view of the business.",
     features: ["MIS", "KPIs", "Management reports"],
   },
+  {
+    id: "custom",
+    name: "Custom module",
+    outcome: "For the requirements that are specific to your business.",
+    features: ["Your workflows", "Your approvals", "Your reports"],
+  },
 ];
+
+/** How an option does on one point of the comparison. */
+export type Mark = "yes" | "partly" | "no";
+
+const answer = (mark: Mark, note: string, detail: string) => ({ mark, note, detail });
+
+/*
+ * The comparison. Polaris is always the first option. What is said of the
+ * others is kept general on purpose: it describes the kind of product, not
+ * any one vendor's pricing or timelines.
+ *
+ * Each answer is a mark, a note of a few words that is always shown beside
+ * it, and the full sentence, which is only shown when the point is opened.
+ * `short` is the name an option goes by where there is no room for `name`.
+ */
+export const comparison = {
+  options: [
+    { id: "polaris", name: "Polaris Custom ERP", short: "Polaris", examples: "Built around your process" },
+    { id: "packaged", name: "Off-the-shelf ERP", short: "Off-the-shelf", examples: "e.g. SAP Business One, Odoo" },
+    {
+      id: "sheets",
+      name: "Accounting software + spreadsheets",
+      short: "Tally + Excel",
+      examples: "e.g. Tally with Excel",
+    },
+  ],
+  rows: [
+    {
+      label: "Built around",
+      polaris: answer("yes", "Your process", "Your process, mapped and improved before anything is built"),
+      packaged: answer("no", "The vendor's process", "The vendor's standard process, which your teams adapt to"),
+      sheets: answer("no", "Accounts only", "Accounts only. Operations live in sheets and chat groups"),
+    },
+    {
+      label: "What you pay for",
+      polaris: answer("yes", "Only the modules you use", "Only the modules your business runs on"),
+      packaged: answer(
+        "no",
+        "Licences and unused add-ons",
+        "User licences, plus modules and add-ons you may never use",
+      ),
+      sheets: answer("partly", "A low fee, manual hours", "A low licence fee, and hours of manual work every week"),
+    },
+    {
+      label: "Approvals, production and quality",
+      polaris: answer("yes", "Your own roles and steps", "Follow your own roles, steps and approvals"),
+      packaged: answer(
+        "partly",
+        "Paid customisation",
+        "Possible through paid customisation, which complicates upgrades",
+      ),
+      sheets: answer("no", "Tracked by hand", "Tracked by hand, if at all"),
+    },
+    {
+      label: "Management reports",
+      polaris: answer("yes", "Live dashboards", "Live dashboards built around the numbers you decide on"),
+      packaged: answer("partly", "Standard reports", "Standard reports. Anything else needs a consultant"),
+      sheets: answer("no", "Excel at month end", "Put together in Excel at month end"),
+    },
+    {
+      label: "Time to go live",
+      polaris: answer("yes", "About 3\u00a0months", "About 3\u00a0months from kick-off"),
+      packaged: answer("no", "Long implementations", "Long implementations, especially with customisation"),
+      sheets: answer("partly", "Immediate, accounts only", "Immediate, for accounting only"),
+    },
+    {
+      label: "As you grow",
+      polaris: answer("yes", "Add modules, same data", "Add modules when you need them, on the same data"),
+      packaged: answer("partly", "Change requests", "Change requests through an implementation partner"),
+      sheets: answer("no", "More sheets", "More sheets, more copies of the same data"),
+    },
+  ],
+  /*
+   * What each is paid for. Only the two ERPs are set against each other
+   * here, and the packaged one is described as a kind of product, with no
+   * vendor named.
+   */
+  pricing: {
+    packaged: { name: "Typical packaged ERP", short: "Packaged ERP" },
+    rows: [
+      { label: "Per-user fees", polaris: "None", packaged: "Charged per user, every month" },
+      { label: "Implementation charges", polaris: "None", packaged: "Charged separately" },
+      { label: "Development", polaris: "Custom, built around your process", packaged: "Standard, same for everyone" },
+      { label: "Features you pay for", polaris: "Only what you use", packaged: "Full standard package, used or not" },
+      { label: "Annual maintenance (AMC)", polaris: "Yes", packaged: "Yes" },
+      {
+        label: "Cloud hosting",
+        polaris: "Billed directly to you by the cloud provider, annually",
+        packaged: "Usually bundled into subscription fees",
+      },
+    ],
+  },
+};
+
+/*
+ * Each figure is what another company reported after an ERP project, not a
+ * Polaris result, so it is always shown with where it comes from. The PwC
+ * figures are from its case study of Ramkrishna Forgings; the planning figure
+ * is from a survey of NetSuite's distribution customers, published by NetSuite.
+ */
+const pwcCaseStudy = {
+  source: "PwC case study",
+  href: "https://www.pwc.in/case-studies/from-system-downtime-to-digital-excellence-an-end-to-end-erp-transformation.html",
+};
 
 export const erpBenefits = [
-  { title: "Lower costs", body: "Less rework, tighter stock and controlled purchasing." },
-  { title: "Faster operations", body: "One connected flow from enquiry to delivery, with no chasing." },
-  { title: "Full control", body: "Clear roles, approvals and records in a single system." },
-  { title: "Clear visibility", body: "The numbers you need to decide, live and in one place." },
+  {
+    title: "Lower costs",
+    body: "Less rework, tighter stock and controlled purchasing.",
+    stat: { value: "25%", label: "lower infrastructure maintenance cost", ...pwcCaseStudy },
+  },
+  {
+    title: "Faster operations",
+    body: "One connected flow from enquiry to delivery, with no chasing.",
+    stat: {
+      value: "20\u201330%",
+      label: "shorter planning cycles",
+      source: "NetSuite customer survey",
+      href: "https://www.netsuite.com/portal/resource/articles/erp/wholesale-distributors-boost-core-kpis-with-cloud-systems.shtml",
+    },
+  },
+  {
+    title: "Full control",
+    body: "Clear roles, approvals and records in a single system.",
+    stat: { value: "15%", label: "more accurate budgeting", ...pwcCaseStudy },
+  },
+  {
+    title: "Clear visibility",
+    body: "The numbers you need to decide, live and in one place.",
+    stat: { value: "70%", label: "shorter month-end close", ...pwcCaseStudy },
+  },
 ];
 
-export const erpInvestment = [
+/*
+ * The three things a custom ERP is paid for, in the order they fall due: the
+ * first once, while the ERP is built, and the other two every year from the
+ * day it goes live. `note` is a tag for anything else worth saying at a glance.
+ */
+export const erpCosts: { title: string; note?: string; body: string }[] = [
   {
-    title: "Costs less than a standard ERP",
-    body: "You pay for what your business needs, not for features you will never use.",
+    title: "Custom development",
+    body: "We build the software around your process, and you pay only for the features you need. There are no implementation charges and no per-user fees, so adding people to the system doesn\u2019t add to your bill.",
   },
   {
-    title: "Priced to your scale",
-    body: "Cost depends on the size of your business and the complexity of your processes.",
+    title: "Annual maintenance (AMC)",
+    body: "Once you\u2019re live, a yearly maintenance contract covers support, fixes and upkeep, so the system keeps working as your business does.",
   },
   {
-    title: "Only the modules you need",
-    body: "Choose the modules that matter most to your operations.",
+    title: "Cloud hosting",
+    note: "Billed to you directly",
+    body: "Hosting is billed by the cloud provider straight to you, once a year. You see exactly what you\u2019re paying for, and we add no markup.",
   },
 ];
+
+export const erpSecurity = {
+  intro:
+    "Your ERP holds your costs, prices, vendor rates and customer records. We protect it with three layers: safe software, a firewall in front of it, and a secured server underneath.",
+  assurances: ["Role-based access", "Audit trail", "AES-256 encryption", "Your own cloud account"],
+  /* Listed from the inside out: the software is nearest the data. `short` is the name a layer goes by in the diagram. */
+  layers: [
+    {
+      title: "Safe software",
+      short: "Safe software",
+      body: "Every page and every request re-checks who is asking, on the server. Vendors only ever see their own records. Every change is logged in an audit trail.",
+      detail:
+        "Passwords are hashed with bcrypt. Data is encrypted in transit with TLS 1.2+ and HSTS, and at rest with AES-256 for the database, file storage and backups. Keys and secrets are never stored in the source code.",
+    },
+    {
+      title: "Firewall",
+      short: "Firewall",
+      body: "A web application firewall with DDoS protection filters all traffic before it reaches the software. The database has no public address, so only the application can reach it.",
+    },
+    {
+      title: "Secure hosting on your own account",
+      short: "Your cloud account",
+      body: "The system runs on a third-party cloud server that you own and pay for directly. The provider secures the data centre, hardware and network, and your data stays in your account.",
+    },
+  ],
+  closing: "Safe software, a protected front door and a secured foundation. Your data is guarded at every layer.",
+};
 
 export const consultingServices = [
   { title: "Process improvement", body: "Review processes, remove unnecessary steps and reduce delays." },
@@ -158,11 +331,6 @@ export const crm = {
     "Most revenue growth comes from repeat customers, not new ones.",
     "WhatsApp is where your customers already are, and where they actually read messages.",
     "The moment after a sale is when trust is highest, so it is the best time to engage.",
-  ],
-  teaser: [
-    { title: "A thank-you the moment a bill is generated" },
-    { title: "Birthday, anniversary and festival greetings, on time" },
-    { title: "Offers targeted by spend, purchase history or last visit" },
   ],
   solution: [
     {

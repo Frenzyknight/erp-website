@@ -1,5 +1,5 @@
 import { ArrowRight, Mail, MessageCircle, Phone, type LucideIcon } from "lucide-react";
-import { Eyebrow, Section, columns } from "@/components/ui/Section";
+import { Section, columns } from "@/components/ui/Section";
 import { Reveal } from "@/components/motion/Reveal";
 import { SplitText } from "@/components/motion/SplitText";
 import { EnquiryForm } from "@/components/EnquiryForm";
@@ -40,12 +40,13 @@ function ContactLink({
  * the direct lines on the left; the form on a white card on the right.
  */
 export function Contact({
-  title = "Ready for an ERP that fits the way you work?",
-  accent = "fits the way you work?",
-  body = "Let us understand your business first. Tell us a little about it and we will set up a free process review.",
+  title = "Book a free process review.",
+  accent = "free process review.",
+  body = "Tell us a little about your business, and we will set up a time to walk through how the work gets done today.",
   defaultInterest,
   formTitle,
   submitLabel,
+  blueprint,
 }: {
   title?: string;
   /** A phrase from the title to set in the accent colour. */
@@ -54,12 +55,13 @@ export function Contact({
   defaultInterest?: "erp" | "crm" | "consulting" | "not-sure";
   formTitle?: string;
   submitLabel?: string;
+  /** Pass false where the form should not carry the visitor's ERP blueprint. */
+  blueprint?: boolean;
 }) {
   return (
     <Section id="contact" tone="navy" labelledBy="contact-title">
       <div className={columns}>
         <div className="flex flex-col items-start gap-6 lg:col-span-5">
-          <Eyebrow onDark>Contact</Eyebrow>
           <h2 id="contact-title" className="text-h3 text-balance text-white">
             <SplitText text={title} accent={accent} accentClass="text-sky" />
           </h2>
@@ -93,7 +95,12 @@ export function Contact({
         </div>
 
         <div className="rounded-lg bg-white lg:col-span-6 lg:col-start-7">
-          <EnquiryForm defaultInterest={defaultInterest} title={formTitle} submitLabel={submitLabel} />
+          <EnquiryForm
+            defaultInterest={defaultInterest}
+            title={formTitle}
+            submitLabel={submitLabel}
+            blueprint={blueprint}
+          />
         </div>
       </div>
     </Section>

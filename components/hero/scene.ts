@@ -6,6 +6,11 @@
  * them. As the film plays they unroll into straight strips, and then bend
  * again into the four sides of the Polaris star, three layers deep.
  *
+ * The home page plays its own film. The hoops are reeled in one at a time,
+ * front to back, as the camera sweeps across them, until one is left. That
+ * one wraps itself round the outline of the star, and the star's inner
+ * layers draw themselves in inside it.
+ *
  * Every arrangement lies flat in a plane facing +z, so a ribbon is described
  * by the heading of its centre line at each point along its length. Blending
  * the headings, and walking the line out again from its middle, bends a
@@ -29,6 +34,8 @@ export type HeroScene = {
    * without passing through the rest of the film on the way.
    */
   render(time: number, film: number, swayX: number, swayY: number, home?: number): void;
+  /** Where the star's lowest point falls in the last picture drawn, as a fraction of the height from the top. */
+  starFoot(): number;
   /** Milliseconds the picture at rest takes to draw at its present size, found by drawing it a few times and waiting for each to finish. */
   cost(): Promise<number>;
   /** Thins out the bloom, for a device that turns out to be slow. */
@@ -57,7 +64,9 @@ const FAR_FROM_EDGE = 99;
  * that has to pass over itself. `hw` is half the width of the band and `ht`
  * half its thickness. `light` gives it bars of light: where the first one
  * starts and how far it travels a second, then half its length and the
- * distance to the next one, all measured in lengths of the ribbon.
+ * distance to the next one, all measured in lengths of the ribbon. A `ghost`
+ * has no width at rest, so the look can show fewer ribbons than the star
+ * needs: it grows out of nothing as it unrolls, to the strip `hw` and `ht` give.
  */
 type Shape = {
   heading: Float32Array;
@@ -67,8 +76,9 @@ type Shape = {
   hw: number;
   ht: number;
   light?: [number, number, number, number];
+  ghost?: boolean;
 };
-type Band = Pick<Shape, "hw" | "ht" | "light">;
+type Band = Pick<Shape, "hw" | "ht" | "light" | "ghost">;
 
 /* Part of a circle around (x, y), or all of it: `sweep` is the angle it covers, and `at` where its middle sits, clockwise from the top. */
 function arc(x: number, y: number, z: number, r: number, band: Band, sweep = TAU, at = 0): Shape {
@@ -122,25 +132,39 @@ function trace(point: (t: number) => [number, number], z: number, lift: (t: numb
  * the width of the band and `ht` half its thickness. `light` gives a hoop
  * bars of light: where on the hoop the first one starts, how many turns they
  * make a second, and how many of them chase each other around, evenly spaced.
+ * Only five show at rest, across the right two thirds of the screen, so the
+ * headline has open dark beside it. The ghosts wait behind them.
+ *
+ * Every hoop keeps to its own depth, z ± hw, clear of all the others, so none
+ * can pass through another however they bend on the way to the strips.
  */
-const HOOPS: { x: number; y: number; z: number; r: number; hw: number; ht: number; light?: [number, number, number] }[] = [
-  { x: 0.3, y: -0.6, z: 3.0, r: 3.4, hw: 0.55, ht: 0.07, light: [0.36, 0.075, 3] },
-  { x: 1.8, y: 0.4, z: 4.6, r: 3.0, hw: 0.4, ht: 0.06, light: [0.82, 0.092, 2] },
-  { x: 0.8, y: -0.9, z: 0.8, r: 2.5, hw: 0.5, ht: 0.06 },
-  { x: 2.5, y: 0.2, z: 6.2, r: 4.2, hw: 0.7, ht: 0.08, light: [0.1, 0.06, 3] },
-  { x: 6.0, y: -0.5, z: -2.0, r: 5.5, hw: 0.8, ht: 0.08, light: [0.45, 0.05, 3] },
-  { x: 3.0, y: -1.0, z: -4.5, r: 4.4, hw: 0.5, ht: 0.07 },
-  { x: 1.6, y: 0.2, z: 3.4, r: 2.0, hw: 0.12, ht: 0.05 },
-  { x: 2.4, y: -0.6, z: 5.2, r: 2.4, hw: 0.3, ht: 0.06, light: [0.2, 0.11, 2] },
-  { x: 4.0, y: 0.0, z: 8.0, r: 5.0, hw: 0.6, ht: 0.08 },
-  { x: 8.0, y: -1.5, z: -7.0, r: 7.0, hw: 0.9, ht: 0.09 },
-  { x: 0.2, y: -1.4, z: 1.8, r: 3.0, hw: 0.1, ht: 0.05 },
-  { x: 3.5, y: 0.3, z: -0.6, r: 3.6, hw: 0.45, ht: 0.07, light: [0.6, 0.068, 3] },
+const HOOPS: {
+  x: number;
+  y: number;
+  z: number;
+  r: number;
+  hw: number;
+  ht: number;
+  light?: [number, number, number];
+  ghost?: boolean;
+}[] = [
+  { x: 1.4, y: -0.6, z: 1.7, r: 3.8, hw: 0.55, ht: 0.07, light: [0.36, 0.075, 3] },
+  { x: 1.0, y: 0.4, z: 0.4, r: 3.4, hw: 0.4, ht: 0.06, light: [0.82, 0.092, 2] },
+  { x: 4.0, y: -0.9, z: -0.65, r: 2.5, hw: 0.5, ht: 0.06, ghost: true },
+  { x: 2.6, y: 0.2, z: 3.85, r: 3.1, hw: 0.45, ht: 0.07, light: [0.1, 0.06, 3] },
+  { x: 5.0, y: -0.5, z: -2.1, r: 3.6, hw: 0.8, ht: 0.08, ghost: true },
+  { x: 4.5, y: -1.0, z: -3.55, r: 3.2, hw: 0.5, ht: 0.07, ghost: true },
+  { x: 3.5, y: 0.2, z: -4.3, r: 2.0, hw: 0.12, ht: 0.05, ghost: true },
+  { x: 2.0, y: -0.6, z: 3.0, r: 3.0, hw: 0.3, ht: 0.06, light: [0.2, 0.11, 2] },
+  { x: 3.3, y: 0.0, z: 4.8, r: 3.6, hw: 0.4, ht: 0.07 },
+  { x: 6.5, y: -1.5, z: -5.55, r: 4.6, hw: 0.9, ht: 0.09, ghost: true },
+  { x: 4.0, y: -1.4, z: -6.65, r: 3.0, hw: 0.1, ht: 0.05, ghost: true },
+  { x: 5.5, y: 0.3, z: -7.4, r: 3.6, hw: 0.45, ht: 0.07, ghost: true },
 ];
 
 const hoops = () =>
-  HOOPS.map(({ x, y, z, r, hw, ht, light }) =>
-    arc(x, y, z, r, { hw, ht, light: light && [light[0], light[1], 1.4 / (TAU * r), 1 / light[2]] }),
+  HOOPS.map(({ x, y, z, r, hw, ht, light, ghost }) =>
+    arc(x, y, z, r, { hw, ht, ghost, light: light && [light[0], light[1], 1.4 / (TAU * r), 1 / light[2]] }),
   );
 
 /*
@@ -245,15 +269,31 @@ const loop = () => {
  * The camera's path through the film: how far along the film, then the
  * angle it has swung round from straight in front, its height as an angle,
  * its distance, the point it looks at, its roll, and its field of view.
- * Every look opens on its own shot and then joins the same path.
+ * Every look opens on its own shot and then joins the same path. It ends
+ * looking below the star, so the star stands high with room under it for the name.
  */
 const CAMERA = [
   [0.0, 58, 3, 12.0, 1.0, 1.4, 0.0, 0, 34],
   [0.22, 66, 8, 9.5, 1.5, 1.2, 0.5, -8, 36],
   [0.45, 74, 22, 7.5, 3.0, 0.2, 0.6, -28, 40],
   [0.62, 52, 26, 9.0, 2.0, 0.6, 0.6, -16, 38],
-  [0.8, 24, 8, 10.5, 1.0, 1.3, 0.6, -4, 34],
-  [1.0, 10, -3, 8.8, 1.0, 1.4, 0.6, 0, 32],
+  [0.8, 24, 8, 11.0, 1.0, 1.1, 0.6, -4, 34],
+  [1.0, 10, -3, 11.5, 1.0, 0.75, 0.6, 0, 32],
+];
+
+/*
+ * The camera's path through the home page's film, given as above. It sweeps
+ * low across the front of the hoops as they go, banking as it turns, then
+ * swings up and round the last one as it wraps the star, and draws back.
+ */
+const FLIGHT = [
+  [0.0, 58, 3, 12.0, 1.0, 1.4, 0.0, 0, 34],
+  [0.16, 40, 0, 10.0, 2.4, 0.4, 1.8, -8, 38],
+  [0.32, 16, 6, 8.5, 2.2, 0.6, 1.2, -16, 42],
+  [0.48, -10, 14, 9.0, 1.4, 1.2, 0.6, -18, 42],
+  [0.64, -32, 16, 9.5, 1.0, 1.4, 0.5, -10, 40],
+  [0.82, -18, 6, 10.5, 1.0, 1.0, 0.6, -3, 35],
+  [1.0, -8, -3, 11.5, 1.0, 0.75, 0.6, 0, 32],
 ];
 
 /*
@@ -261,9 +301,17 @@ const CAMERA = [
  * screen the glow behind it sits. `fit` is how far back the camera stands
  * for a tall, narrow screen: 1 keeps the whole width of the picture in view,
  * and less lets it run off the sides. The hoops may; a figure has to be seen whole.
+ *
+ * A look with a `trail` plays the home page's film instead of unrolling into
+ * strips. It lists the look's ribbons in the parts they play: first the hoop
+ * that wraps the star, then three that go and never come back, then the ones
+ * that come back as the star's inner layers, in the order they are drawn.
  */
-const LOOKS: Record<HeroLook, { shapes: () => Shape[]; shot: number[]; glow: [number, number]; fit: number }> = {
-  hoops: { shapes: hoops, shot: CAMERA[0], glow: [0.74, 0.5], fit: 0.55 },
+const LOOKS: Record<
+  HeroLook,
+  { shapes: () => Shape[]; shot: number[]; glow: [number, number]; fit: number; trail?: number[] }
+> = {
+  hoops: { shapes: hoops, shot: CAMERA[0], glow: [0.68, 0.5], fit: 0.55, trail: [1, 3, 7, 0, 8, 2, 4, 5, 6, 9, 10, 11] },
   wheel: { shapes: wheel, shot: [0.0, 32, 6, 14.5, 0.3, 1.25, 0.0, 0, 34], glow: [0.66, 0.55], fit: 1 },
   loop: { shapes: loop, shot: [0.0, 28, 10, 15.0, 1.0, 1.0, 0.0, 0, 34], glow: [0.62, 0.55], fit: 1.15 },
 };
@@ -337,6 +385,8 @@ function measureStarSide() {
 
   const heading = new Float32Array(RINGS);
   const room = new Float32Array(RINGS);
+  const pointX = new Float32Array(RINGS);
+  const pointY = new Float32Array(RINGS);
   let k = 0;
   for (let n = 0; n < RINGS; n++) {
     const target = (n / SEGMENTS) * length;
@@ -344,12 +394,99 @@ function measureStarSide() {
     const t = Math.min(1, (k + (target - travelled[k]) / (travelled[k + 1] - travelled[k])) / FINE);
     const [dx, dy] = slope(t);
     const [x, y] = at(t);
+    pointX[n] = x;
+    pointY[n] = y;
     heading[n] = Math.atan2(dy, dx);
     const outX = -Math.sin(heading[n]);
     const outY = Math.cos(heading[n]);
     room[n] = Math.max(0, Math.min(outX > 1e-4 ? x / outX : Infinity, outY > 1e-4 ? y / outY : Infinity));
   }
-  return { heading, room, length, middle: at(0.5) };
+  return { heading, room, length, middle: at(0.5), pointX, pointY };
+}
+
+/*
+ * The whole outline of the star as one ribbon, for the home page's film,
+ * where the last hoop wraps right round it. It starts and ends halfway along
+ * the lower left side, so its middle is halfway along the upper right one,
+ * and each side gets a quarter of the cross-sections. It is the star's
+ * outer layer, and like that layer it narrows to nothing at each point,
+ * where the outline turns back on itself. Walking its headings cannot turn
+ * that sharp a corner, so `fixX` and `fixY` are what the walk gets wrong, to
+ * be added back as the ribbon arrives.
+ */
+function measureStarOutline() {
+  const side = measureStarSide();
+  const perSide = SEGMENTS / SIDES;
+  const heading = new Float32Array(RINGS);
+  const inner = new Float32Array(RINGS);
+  const spare = new Float32Array(RINGS);
+  const exactX = new Float32Array(RINGS);
+  const exactY = new Float32Array(RINGS);
+  for (let n = 0; n < RINGS; n++) {
+    // Counted in sides from the start of the upper right one, which is side 0.
+    const along = n / perSide - SIDES / 2 + 0.5;
+    const s = Math.floor(along);
+    const j = Math.round((along - s) * SEGMENTS);
+    // Each side is the one before turned a quarter clockwise. At a point, the heading is halfway between the two sides'.
+    heading[n] = side.heading[j] - (s * Math.PI) / 2;
+    if (j === 0) heading[n] = (heading[n] + side.heading[SEGMENTS] - ((s - 1) * Math.PI) / 2) / 2;
+    inner[n] = Math.min(STAR.band, side.room[j]) * STAR.size;
+    spare[n] = side.room[j];
+    let x = side.pointX[j];
+    let y = side.pointY[j];
+    for (let q = 0; q < ((s % SIDES) + SIDES) % SIDES; q++) [x, y] = [y, -x];
+    exactX[n] = STAR.x + x * STAR.size;
+    exactY[n] = STAR.y + y * STAR.size;
+  }
+  const length = side.length * STAR.size * SIDES;
+  const fixX = new Float32Array(RINGS);
+  const fixY = new Float32Array(RINGS);
+  fixX[SEGMENTS / 2] = exactX[SEGMENTS / 2];
+  fixY[SEGMENTS / 2] = exactY[SEGMENTS / 2];
+  walk(heading, length / SEGMENTS, fixX, fixY);
+  for (let n = 0; n < RINGS; n++) {
+    fixX[n] = exactX[n] - fixX[n];
+    fixY[n] = exactY[n] - fixY[n];
+  }
+  return {
+    heading,
+    inner,
+    spare,
+    length,
+    middle: [exactX[SEGMENTS / 2], exactY[SEGMENTS / 2]] as const,
+    z: STAR.z + (STAR.front - STAR.back) / 2,
+    halfDepth: (STAR.front + STAR.back) / 2,
+    fixX,
+    fixY,
+  };
+}
+
+/*
+ * Lays a centre line out from its middle, a step at a time along its
+ * headings. The middle must already be in `x` and `y`. `step` is the length
+ * of every step, or of each, from one cross-section to the next.
+ */
+function walk(heading: ArrayLike<number>, step: number | ArrayLike<number>, x: Float32Array, y: Float32Array) {
+  const middle = SEGMENTS / 2;
+  for (let n = middle + 1; n < RINGS; n++) {
+    const h = (heading[n - 1] + heading[n]) / 2;
+    const s = typeof step === "number" ? step : step[n - 1];
+    x[n] = x[n - 1] + Math.cos(h) * s;
+    y[n] = y[n - 1] + Math.sin(h) * s;
+  }
+  for (let n = middle - 1; n >= 0; n--) {
+    const h = (heading[n + 1] + heading[n]) / 2;
+    const s = typeof step === "number" ? step : step[n];
+    x[n] = x[n + 1] - Math.cos(h) * s;
+    y[n] = y[n + 1] - Math.sin(h) * s;
+  }
+}
+
+/* A value from one of a ribbon's lists of cross-sections, `f` of the way along it. */
+function sample(values: ArrayLike<number>, f: number) {
+  const x = Math.min(SEGMENTS, Math.max(0, f * SEGMENTS));
+  const k = Math.min(SEGMENTS - 1, Math.floor(x));
+  return values[k] + (values[k + 1] - values[k]) * (x - k);
 }
 
 /* Everything about a ribbon that does not change from frame to frame. */
@@ -424,6 +561,26 @@ const ease = (x: number) => {
 const UNROLL = [0.07, 0.46];
 const GATHER = [0.5, 0.9];
 const STAGGER = 0.42;
+
+/*
+ * The home page's film. The hoops go one at a time, front to back, each
+ * reeled in along itself: `go` is when the first starts, `goEach` the time
+ * between one and the next and `goFor` how long each takes. The last hoop
+ * wraps the star during `wrap`, from its middle out to its ends, which `lag`
+ * holds back. Then the star's inner layers draw themselves in, one after
+ * another, from `grow`. Going home the star comes apart first and the hoops
+ * reel back out after it.
+ */
+const TRAIL = {
+  go: 0.06,
+  goEach: 0.09,
+  goFor: 0.15,
+  wrap: [0.42, 0.8],
+  lag: 0.5,
+  grow: 0.62,
+  growEach: 0.022,
+  growFor: 0.14,
+};
 
 /* A smooth curve through the camera's stops, so it never halts at one. */
 function follow(keys: number[][], p: number, out: number[]) {
@@ -661,9 +818,11 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
   const ribbonAt = uniforms(ribbon, ["uCamera", "uBars", "uMix", "uEye", "uKey", "uHaze", "uFade", "uGround"]);
   const spriteAt = uniforms(sprite, ["uView", "uLens"]);
 
-  const { shapes, shot: opening, glow, fit } = LOOKS[look];
-  const ribbons = describeRibbons(shapes());
-  const path = [opening, ...CAMERA.slice(1)];
+  const { shapes, shot: opening, glow, fit, trail } = LOOKS[look];
+  const all = shapes();
+  // In the home page's film a ribbon's place in the list is the part it plays in the star, so the shader shades it right.
+  const ribbons = describeRibbons(trail ? trail.map((k) => all[k]) : all);
+  const path = [opening, ...(trail ? FLIGHT : CAMERA).slice(1)];
   const vertexCount = RIBBONS * RIBBON_VERTS;
 
   /* What never changes: how far along its ribbon each vertex is, and which ribbon that is. */
@@ -761,9 +920,72 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
     dust.set([random() * 22 - 9, random() * 9 - 3, random() * 18 - 9, 0.012 + random() * 0.03, 0.15 + random() * 0.5, random() * TAU], d * 6);
   }
 
+  /* A ribbon as it is to be drawn: for each cross-section, its heading, centre, reach out and in from the centre, half depth, and depth. */
   const heading = new Float32Array(RINGS);
   const lineX = new Float32Array(RINGS);
   const lineY = new Float32Array(RINGS);
+  const outerAt = new Float32Array(RINGS);
+  const innerAt = new Float32Array(RINGS);
+  const depthAt = new Float32Array(RINGS);
+  const levelAt = new Float32Array(RINGS);
+
+  /* Writes ribbon `i`'s vertices from the lists above, and keeps its lit edge for the bloom. */
+  function lay(i: number) {
+    let o = i * RIBBON_VERTS * DYNAMIC;
+    const put = (x: number, y: number, pz: number, nx: number, ny: number, nz: number, edge: number) => {
+      shape[o] = x;
+      shape[o + 1] = y;
+      shape[o + 2] = pz;
+      shape[o + 3] = nx;
+      shape[o + 4] = ny;
+      shape[o + 5] = nz;
+      shape[o + 6] = edge;
+      o += DYNAMIC;
+    };
+
+    for (let n = 0; n < RINGS; n++) {
+      const tx = Math.cos(heading[n]);
+      const ty = Math.sin(heading[n]);
+      // "Out" is to the left of the direction of travel: the outside of a hoop, the top of a strip, the outside of the star.
+      const outX = -ty;
+      const outY = tx;
+      const outer = outerAt[n];
+      const inner = innerAt[n];
+      const hw = depthAt[n];
+      const z = levelAt[n];
+      const ox = lineX[n] + outX * outer;
+      const oy = lineY[n] + outY * outer;
+      const ix = lineX[n] - outX * inner;
+      const iy = lineY[n] - outY * inner;
+      const across = outer + inner;
+
+      put(ox, oy, z - hw, outX, outY, 0, hw * 2);
+      put(ox, oy, z + hw, outX, outY, 0, 0);
+      put(ox, oy, z + hw, 0, 0, 1, 0);
+      put(ix, iy, z + hw, 0, 0, 1, across);
+      put(ix, iy, z + hw, -outX, -outY, 0, FAR_FROM_EDGE);
+      put(ix, iy, z - hw, -outX, -outY, 0, FAR_FROM_EDGE);
+      put(ix, iy, z - hw, 0, 0, -1, FAR_FROM_EDGE);
+      put(ox, oy, z - hw, 0, 0, -1, FAR_FROM_EDGE);
+
+      const e = (i * RINGS + n) * 3;
+      edges[e] = ox;
+      edges[e + 1] = oy;
+      edges[e + 2] = z + hw;
+
+      if (n === 0 || n === SEGMENTS) {
+        const facing = n === 0 ? -1 : 1;
+        const cap = (i * RIBBON_VERTS + RINGS * RING_VERTS + (n === 0 ? 0 : 4)) * DYNAMIC;
+        const ring = o;
+        o = cap;
+        put(ox, oy, z - hw, tx * facing, ty * facing, 0, FAR_FROM_EDGE);
+        put(ox, oy, z + hw, tx * facing, ty * facing, 0, FAR_FROM_EDGE);
+        put(ix, iy, z - hw, tx * facing, ty * facing, 0, FAR_FROM_EDGE);
+        put(ix, iy, z + hw, tx * facing, ty * facing, 0, FAR_FROM_EDGE);
+        o = ring;
+      }
+    }
+  }
 
   /* Lays every ribbon out for the given blend of the three arrangements, and for how far home it has been brought. */
   let builtUnroll = -1;
@@ -773,6 +995,9 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
     builtUnroll = unroll;
     builtGather = gather;
     builtHome = home;
+    // Depth and width move for every ribbon at once, though each bends in its own time. The ribbons are
+    // stacked in the same order at rest and as strips, so moving together they never pass through each other.
+    const together = ease(unroll) * (1 - ease(home));
     for (let i = 0; i < RIBBONS; i++) {
       const r = ribbons[i];
       const { rest, strip } = r;
@@ -795,76 +1020,148 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
       const middle = SEGMENTS / 2;
       lineX[middle] = atRest * rest.middle[0] + asStrip * strip.x + asStar * r.starMiddle[0];
       lineY[middle] = atRest * rest.middle[1] + asStrip * strip.y + asStar * r.starMiddle[1];
-      for (let n = middle + 1; n < RINGS; n++) {
-        const h = (heading[n - 1] + heading[n]) / 2;
-        lineX[n] = lineX[n - 1] + Math.cos(h) * step;
-        lineY[n] = lineY[n - 1] + Math.sin(h) * step;
-      }
-      for (let n = middle - 1; n >= 0; n--) {
-        const h = (heading[n + 1] + heading[n]) / 2;
-        lineX[n] = lineX[n + 1] - Math.cos(h) * step;
-        lineY[n] = lineY[n + 1] - Math.sin(h) * step;
-      }
-      const level = atRest * rest.middle[2] + asStrip * strip.z + asStar * r.starMiddle[2];
-      const flatThickness = atRest * rest.ht + asStrip * strip.ht;
-      const flatWidth = atRest * rest.hw + asStrip * strip.hw;
+      walk(heading, step, lineX, lineY);
+      const flat = 1 - asStar;
+      const level = flat * (rest.middle[2] + (strip.z - rest.middle[2]) * together) + asStar * r.starMiddle[2];
+      // A ghost is no wider than its own unrolling, so it never shows as a hoop.
+      const grown = rest.ghost ? Math.min(together, toStrip) : together;
+      const flatThickness = flat * ((rest.ghost ? 0 : rest.ht * (1 - together)) + strip.ht * grown);
+      const flatWidth = flat * ((rest.ghost ? 0 : rest.hw * (1 - together)) + strip.hw * grown);
       // In the star a layer stops dead where it runs out of room. On the way there its depth tapers off instead, so no step shows.
       const taper = 0.004 + 0.3 * (1 - asStar);
-
-      let o = i * RIBBON_VERTS * DYNAMIC;
-      const put = (x: number, y: number, pz: number, nx: number, ny: number, nz: number, edge: number) => {
-        shape[o] = x;
-        shape[o + 1] = y;
-        shape[o + 2] = pz;
-        shape[o + 3] = nx;
-        shape[o + 4] = ny;
-        shape[o + 5] = nz;
-        shape[o + 6] = edge;
-        o += DYNAMIC;
-      };
-
       for (let n = 0; n < RINGS; n++) {
-        const tx = Math.cos(heading[n]);
-        const ty = Math.sin(heading[n]);
-        // "Out" is to the left of the direction of travel: the outside of a hoop, the top of a strip, the outside of the star.
-        const outX = -ty;
-        const outY = tx;
-        const outer = flatThickness + asStar * r.starOuter[n];
-        const inner = flatThickness + asStar * r.starInner[n];
-        const hw = flatWidth + asStar * r.starHalfDepth * ease(r.starSpare[n] / taper);
-        const z = rest.lift ? level + atRest * rest.lift[n] : level;
-        const ox = lineX[n] + outX * outer;
-        const oy = lineY[n] + outY * outer;
-        const ix = lineX[n] - outX * inner;
-        const iy = lineY[n] - outY * inner;
-        const across = outer + inner;
-
-        put(ox, oy, z - hw, outX, outY, 0, hw * 2);
-        put(ox, oy, z + hw, outX, outY, 0, 0);
-        put(ox, oy, z + hw, 0, 0, 1, 0);
-        put(ix, iy, z + hw, 0, 0, 1, across);
-        put(ix, iy, z + hw, -outX, -outY, 0, FAR_FROM_EDGE);
-        put(ix, iy, z - hw, -outX, -outY, 0, FAR_FROM_EDGE);
-        put(ix, iy, z - hw, 0, 0, -1, FAR_FROM_EDGE);
-        put(ox, oy, z - hw, 0, 0, -1, FAR_FROM_EDGE);
-
-        const e = (i * RINGS + n) * 3;
-        edges[e] = ox;
-        edges[e + 1] = oy;
-        edges[e + 2] = z + hw;
-
-        if (n === 0 || n === SEGMENTS) {
-          const facing = n === 0 ? -1 : 1;
-          const cap = (i * RIBBON_VERTS + RINGS * RING_VERTS + (n === 0 ? 0 : 4)) * DYNAMIC;
-          const ring = o;
-          o = cap;
-          put(ox, oy, z - hw, tx * facing, ty * facing, 0, FAR_FROM_EDGE);
-          put(ox, oy, z + hw, tx * facing, ty * facing, 0, FAR_FROM_EDGE);
-          put(ix, iy, z - hw, tx * facing, ty * facing, 0, FAR_FROM_EDGE);
-          put(ix, iy, z + hw, tx * facing, ty * facing, 0, FAR_FROM_EDGE);
-          o = ring;
-        }
+        outerAt[n] = flatThickness + asStar * r.starOuter[n];
+        innerAt[n] = flatThickness + asStar * r.starInner[n];
+        depthAt[n] = flatWidth + asStar * r.starHalfDepth * ease(r.starSpare[n] / taper);
+        levelAt[n] = rest.lift ? level + atRest * rest.lift[n] : level;
       }
+      lay(i);
+    }
+    gl!.bindBuffer(gl!.ARRAY_BUFFER, shapeBuffer);
+    gl!.bufferSubData(gl!.ARRAY_BUFFER, 0, shape);
+  }
+
+  /*
+   * For the home page's film: every ribbon's centre line at rest and, for the
+   * inner layers, in the star, so a ribbon can be drawn only part of the way
+   * along. And the outline the last hoop wraps.
+   */
+  const restX = ribbons.map(() => new Float32Array(RINGS));
+  const restY = ribbons.map(() => new Float32Array(RINGS));
+  const starX = ribbons.map(() => new Float32Array(RINGS));
+  const starY = ribbons.map(() => new Float32Array(RINGS));
+  ribbons.forEach((r, i) => {
+    restX[i][SEGMENTS / 2] = r.rest.middle[0];
+    restY[i][SEGMENTS / 2] = r.rest.middle[1];
+    walk(r.rest.heading, r.rest.length / SEGMENTS, restX[i], restY[i]);
+    starX[i][SEGMENTS / 2] = r.starMiddle[0];
+    starY[i][SEGMENTS / 2] = r.starMiddle[1];
+    walk(r.starHeading, Math.exp(r.logLength[2]) / SEGMENTS, starX[i], starY[i]);
+  });
+  const outline = trail ? measureStarOutline() : null;
+  // The hoops that go, front to back, and so the order they go in. The first ribbon is the one that stays.
+  const goes = new Array<number>(RIBBONS).fill(-1);
+  ribbons
+    .map((r, i) => ({ i, z: r.rest.middle[2], shown: !r.rest.ghost && i > 0 }))
+    .filter((r) => r.shown)
+    .sort((a, b) => b.z - a.z)
+    .forEach((r, order) => (goes[r.i] = order));
+  /* Where each ribbon's drawn part starts along its whole length, and how much of the length it is, so its bars of light stay put on it. */
+  const drawnFrom = new Float32Array(RIBBONS);
+  const drawnSpan = new Float32Array(RIBBONS).fill(1);
+  const weight = new Float32Array(RINGS);
+  const steps = new Float32Array(SEGMENTS);
+
+  /* Draws ribbon `i` at rest, only from `from` to `to` of the way along it, thinning out as it gets short. */
+  function layRest(i: number, from: number, to: number) {
+    const { rest } = ribbons[i];
+    const span = to - from;
+    for (let n = 0; n < RINGS; n++) heading[n] = sample(rest.heading, from + (span * n) / SEGMENTS);
+    lineX[SEGMENTS / 2] = sample(restX[i], from + span / 2);
+    lineY[SEGMENTS / 2] = sample(restY[i], from + span / 2);
+    walk(heading, (rest.length * span) / SEGMENTS, lineX, lineY);
+    const thin = rest.ghost ? 0 : clamp01(span * 10);
+    for (let n = 0; n < RINGS; n++) {
+      outerAt[n] = innerAt[n] = rest.ht * thin;
+      depthAt[n] = rest.hw * thin;
+      levelAt[n] = rest.middle[2] + (rest.lift ? sample(rest.lift, from + (span * n) / SEGMENTS) : 0);
+    }
+    mix.set([1, 0, 0], i * 3);
+    drawnFrom[i] = from;
+    drawnSpan[i] = span;
+    lay(i);
+  }
+
+  /* Draws ribbon `i` as its layer of the star, only the first `to` of the way along it. */
+  function layStar(i: number, to: number) {
+    const r = ribbons[i];
+    for (let n = 0; n < RINGS; n++) heading[n] = sample(r.starHeading, (to * n) / SEGMENTS);
+    lineX[SEGMENTS / 2] = sample(starX[i], to / 2);
+    lineY[SEGMENTS / 2] = sample(starY[i], to / 2);
+    walk(heading, (Math.exp(r.logLength[2]) * to) / SEGMENTS, lineX, lineY);
+    for (let n = 0; n < RINGS; n++) {
+      const f = (to * n) / SEGMENTS;
+      outerAt[n] = sample(r.starOuter, f);
+      innerAt[n] = sample(r.starInner, f);
+      depthAt[n] = r.starHalfDepth * ease(sample(r.starSpare, f) / 0.004);
+      levelAt[n] = r.starMiddle[2];
+    }
+    mix.set([0, 0, 1], i * 3);
+    drawnFrom[i] = 0;
+    drawnSpan[i] = to;
+    lay(i);
+  }
+
+  /* Bends the first ribbon from its hoop round the star's outline, `wrap` of the way, from its middle out to its ends. */
+  function layOutline(wrap: number) {
+    if (!outline) return;
+    const { rest } = ribbons[0];
+    for (let n = 0; n < RINGS; n++) {
+      const off = Math.abs(n / SEGMENTS - 0.5) * 2;
+      weight[n] = ease((wrap - TRAIL.lag * off) / (1 - TRAIL.lag));
+      heading[n] = rest.heading[n] + (outline.heading[n] - rest.heading[n]) * weight[n];
+    }
+    const fromStep = Math.log(rest.length / SEGMENTS);
+    const toStep = Math.log(outline.length / SEGMENTS);
+    for (let n = 0; n < SEGMENTS; n++) {
+      steps[n] = Math.exp(fromStep + (toStep - fromStep) * (weight[n] + weight[n + 1]) * 0.5);
+    }
+    const middle = SEGMENTS / 2;
+    const w = weight[middle];
+    lineX[middle] = rest.middle[0] + (outline.middle[0] - rest.middle[0]) * w;
+    lineY[middle] = rest.middle[1] + (outline.middle[1] - rest.middle[1]) * w;
+    walk(heading, steps, lineX, lineY);
+    for (let n = 0; n < RINGS; n++) {
+      const k = weight[n];
+      lineX[n] += outline.fixX[n] * k;
+      lineY[n] += outline.fixY[n] * k;
+      outerAt[n] = rest.ht * (1 - k);
+      innerAt[n] = rest.ht + (outline.inner[n] - rest.ht) * k;
+      depthAt[n] = rest.hw + (outline.halfDepth * ease(outline.spare[n] / 0.004) - rest.hw) * k;
+      levelAt[n] = rest.middle[2] + (outline.z - rest.middle[2]) * k;
+    }
+    mix.set([1 - w, 0, w], 0);
+    lay(0);
+  }
+
+  /* Lays every ribbon out for the home page's film, and for how far home it has been brought. */
+  let builtFilm = -1;
+  function buildTrail(film: number, home: number) {
+    builtFilm = film;
+    builtHome = home;
+    // Going home, the star comes apart first. A hoop that came back as part of the star reels out only once that part is gone.
+    const apart = ease(home / 0.55);
+    const wrap = clamp01((film - TRAIL.wrap[0]) / (TRAIL.wrap[1] - TRAIL.wrap[0])) * (1 - apart);
+    layOutline(wrap);
+    for (let i = 1; i < RIBBONS; i++) {
+      const grown = i >= SIDES ? ease((film - TRAIL.grow - (i - SIDES) * TRAIL.growEach) / TRAIL.growFor) * (1 - apart) : 0;
+      if (grown > 0.002) {
+        layStar(i, grown);
+        continue;
+      }
+      const back = ease((home - (i >= SIDES ? 0.5 : 0.25)) / 0.5);
+      const gone = goes[i] < 0 ? 0 : ease((film - TRAIL.go - goes[i] * TRAIL.goEach) / TRAIL.goFor) * (1 - back);
+      layRest(i, gone, 1);
     }
     gl!.bindBuffer(gl!.ARRAY_BUFFER, shapeBuffer);
     gl!.bufferSubData(gl!.ARRAY_BUFFER, 0, shape);
@@ -890,8 +1187,10 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
   function placeBars(time: number) {
     for (let i = 0; i < RIBBONS; i++) {
       const light = ribbons[i].rest.light;
-      if (light) placeBar(i * 4, light[0] + time * light[1], light[2], light[3], 1);
-      else placeBar(i * 4, 0, 1, 1, 0);
+      const span = drawnSpan[i];
+      if (light && span > 1e-3) {
+        placeBar(i * 4, (light[0] + time * light[1] - drawnFrom[i]) / span, light[2] / span, light[3] / span, 1);
+      } else placeBar(i * 4, 0, 1, 1, 0);
       placeBar(
         (RIBBONS + i) * 4,
         i * 0.37 + time * (0.1 + (i % 5) * 0.018),
@@ -899,7 +1198,9 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
         0.3 + (i % 3) * 0.06,
         i % 3 === 1 ? 0 : 1,
       );
-      if (i < SIDES) placeBar((RIBBONS * 2 + i) * 4, time * 0.42 - i, 0.2, SIDES, 1);
+      // In the home page's film the outline is one ribbon, with two bars running round it.
+      if (trail) placeBar((RIBBONS * 2 + i) * 4, time * 0.105, 0.05, 0.5, i === 0 ? 1 : 0);
+      else if (i < SIDES) placeBar((RIBBONS * 2 + i) * 4, time * 0.42 - i, 0.2, SIDES, 1);
       else placeBar((RIBBONS * 2 + i) * 4, 0, 1, 1, 0);
       // The same fourth power as in the shader, so the bloom fades with the bar it belongs to.
       for (let s = 0; s < 3; s++) gain[i * 3 + s] = Math.pow(mix[i * 3 + s], 4);
@@ -985,6 +1286,10 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
   const camera = new Float32Array(16);
   const shot = new Array<number>(8).fill(0);
   let aspect = 1;
+  let foot = 1;
+  /* How far down the screen a point is seen, from 0 at the top to 1 at the bottom. */
+  const fromTop = (x: number, y: number, z: number) =>
+    (1 - (camera[1] * x + camera[5] * y + camera[9] * z + camera[13]) / (camera[3] * x + camera[7] * y + camera[11] * z + camera[15])) / 2;
 
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
@@ -1028,9 +1333,13 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
 
     render(time, film, swayX, swayY, home = 0) {
       if (disposed) return;
-      const unroll = clamp01((film - UNROLL[0]) / (UNROLL[1] - UNROLL[0]));
-      const gather = clamp01((film - GATHER[0]) / (GATHER[1] - GATHER[0]));
-      if (unroll !== builtUnroll || gather !== builtGather || home !== builtHome) build(unroll, gather, home);
+      if (trail) {
+        if (film !== builtFilm || home !== builtHome) buildTrail(film, home);
+      } else {
+        const unroll = clamp01((film - UNROLL[0]) / (UNROLL[1] - UNROLL[0]));
+        const gather = clamp01((film - GATHER[0]) / (GATHER[1] - GATHER[0]));
+        if (unroll !== builtUnroll || gather !== builtGather || home !== builtHome) build(unroll, gather, home);
+      }
       placeBars(time);
 
       // How much of what the film has done still stands. Going home, the camera swings from its
@@ -1100,6 +1409,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
           camera[c * 4 + r] = sum;
         }
       }
+      foot = fromTop(STAR.x, STAR.y - STAR.size, STAR.z);
 
       gl.clear(gl.DEPTH_BUFFER_BIT);
 
@@ -1131,8 +1441,9 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
       gl.useProgram(backdrop);
       gl.bindVertexArray(backdropArray);
       gl.uniform2f(backdropAt.uSize, canvas.width, canvas.height);
-      // The glow sits behind the ribbons at rest, and moves to the middle to stand behind the star.
-      gl.uniform3f(backdropAt.uGlow, glow[0] + (0.5 - glow[0]) * settle, glow[1] + (0.5 - glow[1]) * settle, 1 - 0.4 * settle);
+      // The glow sits behind the ribbons at rest, and moves to stand behind the star.
+      const starY = 1 - fromTop(STAR.x, STAR.y, STAR.z);
+      gl.uniform3f(backdropAt.uGlow, glow[0] + (0.5 - glow[0]) * settle, glow[1] + (starY - glow[1]) * settle, 1 - 0.4 * settle);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       const count = placeBloom(placeDust(time));
@@ -1160,6 +1471,10 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
         quickest = Math.min(quickest, performance.now() - from);
       }
       return quickest;
+    },
+
+    starFoot() {
+      return foot;
     },
 
     simplify() {

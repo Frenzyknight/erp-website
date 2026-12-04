@@ -18,13 +18,13 @@ import { consultingServices } from "@/lib/content";
 /* One icon per service, in the order the services are listed. */
 const icons: LucideIcon[] = [Workflow, ClipboardList, Boxes, Factory, ShoppingCart, SearchCheck, ChartColumn];
 
-const row = "flex h-full gap-4 border-b border-line py-6";
+const row = "flex h-full gap-4";
 
-/* The row that asks for the first conversation. */
+/* The block that asks for the first conversation: white on the sheet, so it stands apart from the services. */
 const invitation = (
   <Link
     href="#contact"
-    className={`${row} group items-center justify-between text-blue transition-colors duration-200 ease-out hover:text-blue-deep`}
+    className={`${row} group items-center justify-between rounded-lg border border-line bg-white p-5 text-blue shadow-card transition-colors duration-200 ease-out hover:border-blue/40 hover:text-blue-deep`}
   >
     <span className="font-display text-h5">Start with a gap assessment.</span>
     <ArrowRight
@@ -37,8 +37,8 @@ const invitation = (
 
 /**
  * The heading on the left, staying on screen from "lg" while the list beside
- * it scrolls. The seven services run in two columns of rows between
- * hairlines, and an eighth row, in the accent, asks for the first conversation.
+ * it scrolls. The seven services run in two columns, set apart by space,
+ * and an eighth block, on white, asks for the first conversation.
  * On a phone the services are swiped through two at a time.
  */
 export function Consulting() {
@@ -66,18 +66,18 @@ export function Consulting() {
             until="sm"
             rows={2}
             gap="loose"
-            track="sm:grid sm:grid-cols-2 sm:gap-x-6 sm:border-t sm:border-line"
+            track="max-sm:gap-y-8 sm:grid sm:grid-cols-2 sm:gap-x-8 sm:gap-y-10"
           >
             {consultingServices.map((s, i) => {
               const Icon = icons[i];
               return (
-                // In a slide the upper row of each pair draws the hairline the list's top edge draws elsewhere.
-                <li key={s.title} className={i % 2 === 0 ? "max-sm:border-t max-sm:border-line" : ""}>
+                <li key={s.title}>
                   <Reveal delay={(i % 2) * 0.06} className={row}>
-                    <Icon aria-hidden className="mt-1 size-5 shrink-0 text-blue" strokeWidth={1.5} />
+                    {/* Centred on the heading's first line, whose height changes with the screen. */}
+                    <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-blue lg:mt-1" strokeWidth={1.5} />
                     <div>
-                      <h3 className="text-h5 text-navy">{s.title}</h3>
-                      <p className="mt-2 text-caption text-pretty text-muted">{s.body}</p>
+                      <h3 className="text-h5 text-balance text-navy">{s.title}</h3>
+                      <p className="mt-2 text-body text-pretty text-slate">{s.body}</p>
                     </div>
                   </Reveal>
                 </li>
@@ -92,7 +92,7 @@ export function Consulting() {
           </Carousel>
 
           {/* On a phone the invitation stays put under the slides, so it is never the last thing to be swiped to. */}
-          <Reveal className="mt-6 border-t border-line sm:hidden">{invitation}</Reveal>
+          <Reveal className="mt-8 sm:hidden">{invitation}</Reveal>
         </div>
       </div>
     </Section>

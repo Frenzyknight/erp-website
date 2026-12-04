@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Heart, Repeat, Star, Store } from "lucide-react";
+import { FootfallArt, LoyaltyArt, RepeatArt, ReviewsArt } from "@/components/ui/BenefitArt";
 import { PageHero } from "@/components/sections/PageHero";
 import { CrmCompare } from "@/components/sections/crm/CrmCompare";
 import { CrmShowcase } from "@/components/sections/CrmShowcase";
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     "Automate post-billing thank-yous, birthday and festival greetings, targeted offers and feedback on WhatsApp through the official WhatsApp Business API. Connects to your existing billing software.",
 };
 
-const gainIcons = [Repeat, Heart, Store, Star];
+const gainArt = [RepeatArt, LoyaltyArt, FootfallArt, ReviewsArt];
 
 export default function CrmAgentPage() {
   return (
@@ -41,20 +41,20 @@ export default function CrmAgentPage() {
       <CrmWorkflow />
       <Benefits
         id="crm-gains-title"
-        label="The result"
-        title="What your business gains."
-        accent="gains."
-        tone="navy"
-        items={crm.gains.map((g, i) => ({ ...g, icon: gainIcons[i] }))}
+        title="More repeat purchases, more footfall, better reviews."
+        accent="better reviews."
+        items={crm.gains.map((g, i) => ({ ...g, art: gainArt[i] }))}
       />
       <CrmRollout />
       <Contact
-        title="Ready to turn every sale into a lasting relationship?"
-        accent="a lasting relationship?"
+        title="See how the agent would work for your business."
+        accent="for your business."
         body="Tell us which billing software you use and we will show you how the agent would work for your business."
         defaultInterest="crm"
         formTitle="Get a demo"
         submitLabel="Request my demo"
+        // An ERP blueprint built elsewhere on the site has nothing to do with a demo of the agent.
+        blueprint={false}
       />
     </>
   );

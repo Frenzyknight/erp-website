@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Check, LoaderCircle, X } from "lucide-react";
+import { motion } from "motion/react";
+import { LoaderCircle, X } from "lucide-react";
 import { submitEnquiry, type EnquiryState } from "@/app/actions/enquiry";
 import { ButtonLabel, buttonClass } from "@/components/ui/Button";
 import { chipClass } from "@/components/ui/Chip";
@@ -10,6 +11,7 @@ import { estimateWeeks, summarise } from "@/lib/configurator";
 import { whatsappLink } from "@/lib/content";
 
 const initialState: EnquiryState = { status: "idle" };
+const swift = [0.16, 1, 0.3, 1] as const;
 
 const interests = [
   { id: "erp", label: "Custom ERP" },
@@ -53,7 +55,7 @@ function Field({
     // A pale filled field with a hairline that darkens on hover. Focus turns it white and doubles the hairline, with no glow.
     className: `block w-full rounded-md border bg-surface px-4 py-3.5 text-body text-navy outline-none placeholder:text-muted transition-[border-color,box-shadow,background-color] duration-200 ease-out focus:bg-white ${
       error
-        ? "border-red-700 focus:shadow-[0_0_0_1px_var(--color-red-700)]"
+        ? "border-danger focus:shadow-[0_0_0_1px_var(--color-danger)]"
         : "border-line hover:border-mist focus:border-navy focus:shadow-[0_0_0_1px_var(--color-navy)]"
     }`,
   };
@@ -70,7 +72,7 @@ function Field({
         <input type={type} required={!optional} autoComplete={autoComplete} {...shared} />
       )}
       {error && (
-        <p id={`${id}-error`} className="mt-2 px-1 text-caption text-red-700">
+        <p id={`${id}-error`} className="mt-2 px-1 text-caption text-danger">
           {error}
         </p>
       )}
@@ -80,25 +82,50 @@ function Field({
 
 export function EnquiryForm({
   defaultInterest = "erp",
-  title = "Book a free process review",
+  title = "Tell us about your business",
   submitLabel = "Book my free process review",
+  blueprint = true,
 }: {
   defaultInterest?: (typeof interests)[number]["id"];
   title?: string;
   submitLabel?: string;
+  /** Whether an ERP blueprint the visitor has built is attached. Off where the enquiry is not about the ERP. */
+  blueprint?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(submitEnquiry, initialState);
   const bp = useBlueprint();
   const [dismissed, setDismissed] = useState(false);
-  const showBlueprint = bp.touched && !dismissed && bp.modules.length > 0;
+  const showBlueprint = blueprint && bp.touched && !dismissed && bp.modules.length > 0;
   const interest = state.values?.interest ?? (showBlueprint ? "erp" : defaultInterest);
 
   if (state.status === "success") {
     return (
-      <div role="status" className="flex min-h-[26rem] flex-col items-start justify-center p-6 sm:p-10">
-        <span className="grid size-14 place-items-center rounded-md bg-blue text-white">
-          <Check aria-hidden className="size-7" strokeWidth={1.5} />
-        </span>
+      <motion.div
+        role="status"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: swift }}
+        className="flex min-h-[26rem] flex-col items-start justify-center p-6 sm:p-10"
+      >
+        <motion.span
+          initial={{ scale: 0.6 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.45, delay: 0.1, ease: swift }}
+          className="grid size-14 place-items-center rounded-md bg-blue text-white"
+        >
+          <svg aria-hidden viewBox="0 0 24 24" fill="none" className="size-6">
+            <motion.path
+              d="M20 6 9 17l-5-5"
+              stroke="currentColor"
+              strokeWidth={1.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 0.35, delay: 0.3, ease: "easeOut" }}
+            />
+          </svg>
+        </motion.span>
         <h3 className="mt-8 text-h4 text-navy">Thank you. We have your details.</h3>
         <p className="mt-3 max-w-sm text-body text-muted">
           We will be in touch shortly. To speed things up, message us on WhatsApp.
@@ -111,7 +138,7 @@ export function EnquiryForm({
         >
           <ButtonLabel>Continue on WhatsApp</ButtonLabel>
         </a>
-      </div>
+      </motion.div>
     );
   }
 
@@ -120,10 +147,10 @@ export function EnquiryForm({
       <h3 className="text-h4 text-navy">{title}</h3>
 
       {showBlueprint && (
-        <div className="mt-6 flex items-center justify-between gap-3 rounded-md bg-tint py-1.5 pl-4 pr-1.5">
-          <p className="text-caption text-navy">
+        <div className="mt-6 flex items-center justify-between gap-3 rounded-lg bg-tint py-1.5 pl-4 pr-1.5">
+          <p className="text-caption text-navy tabular-nums">
             <span className="font-semibold">Your blueprint is attached:</span> {bp.modules.length}{" "}
-            {bp.modules.length === 1 ? "module" : "modules"}, about {estimateWeeks(bp)} weeks.
+            {bp.modules.length === 1 ? "module" : "modules"}, about {estimateWeeks(bp)}&nbsp;weeks.
           </p>
           <button
             type="button"
@@ -131,7 +158,7 @@ export function EnquiryForm({
             aria-label="Remove blueprint from enquiry"
             className="grid size-11 shrink-0 place-items-center rounded-sm text-navy transition-colors duration-200 ease-out hover:bg-white"
           >
-            <X aria-hidden className="size-4" />
+            <X aria-hidden className="size-4" strokeWidth={1.5} />
           </button>
           <input type="hidden" name="blueprint" value={summarise(bp)} />
         </div>
@@ -172,7 +199,7 @@ export function EnquiryForm({
       </div>
 
       {state.status === "error" && state.message && (
-        <p role="alert" className="mt-6 rounded-md bg-red-50 px-4 py-3 text-caption text-red-700">
+        <p role="alert" className="mt-6 rounded-md bg-danger-tint px-4 py-3 text-caption text-danger">
           {state.message}
         </p>
       )}
@@ -180,7 +207,7 @@ export function EnquiryForm({
       <button type="submit" disabled={pending} className={buttonClass("primary", "mt-6 w-full")}>
         {pending ? (
           <>
-            <LoaderCircle aria-hidden className="size-4 animate-spin" />
+            <LoaderCircle aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />
             Sending…
           </>
         ) : (

@@ -14,12 +14,23 @@ const scenes = [CostScene, FlowScene, ControlScene, VisibilityScene];
 /**
  * The four outcomes. On the left their names are set large and stay on screen
  * while the right side scrolls: one picture per outcome inside a hairline, then
- * its name in small capitals and its sentence. The name of the outcome on screen
+ * its sentence. The name of the outcome on screen
  * is dark and the others are faint; each name jumps to its picture. Below
  * "lg" the list of names is dropped and the outcomes stack, and on a phone
  * they are swiped through one at a time.
  */
-export function Results({ id, label, title, accent }: { id: string; label: string; title: string; accent?: string }) {
+export function Results({
+  id,
+  label,
+  title,
+  accent,
+}: {
+  id: string;
+  label?: string;
+  title: string;
+  /** A phrase from the title to set in the accent colour. */
+  accent?: string;
+}) {
   const [active, setActive] = useState(0);
   const blocks = useRef<(HTMLElement | null)[]>([]);
 
@@ -50,7 +61,7 @@ export function Results({ id, label, title, accent }: { id: string; label: strin
                   href={`#${id}-${i}`}
                   aria-current={i === active ? "true" : undefined}
                   className={`block py-0.5 font-display text-h4 transition-colors duration-300 ease-out ${
-                    i === active ? "text-navy" : "text-mist hover:text-muted"
+                    i === active ? "text-navy" : "text-faint hover:text-muted"
                   }`}
                 >
                   {b.title}
@@ -74,6 +85,7 @@ export function Results({ id, label, title, accent }: { id: string; label: strin
                 key={b.title}
                 id={`${id}-${i}`}
                 data-index={i}
+                data-active={i === active ? "" : undefined}
                 ref={(el) => {
                   blocks.current[i] = el;
                 }}
@@ -82,11 +94,12 @@ export function Results({ id, label, title, accent }: { id: string; label: strin
                   <div className="overflow-hidden rounded-lg border border-line">
                     <Scene />
                   </div>
-                  <p className="mono-label mt-5 flex items-center gap-2 text-navy md:mt-6">
+                  {/* From "lg" the list beside the pictures names each outcome, so the card does not repeat it. */}
+                  <p className="mt-5 flex items-center gap-2 text-caption font-medium text-navy md:mt-6 lg:hidden">
                     <Icon aria-hidden className="size-4 shrink-0" strokeWidth={1.5} />
                     {b.title}
                   </p>
-                  <h3 className="mt-3 max-w-[21em] text-h5 text-pretty text-navy">{b.body}</h3>
+                  <h3 className="mt-3 max-w-[21em] text-h5 text-pretty text-navy lg:mt-6">{b.body}</h3>
                 </Reveal>
               </article>
             );

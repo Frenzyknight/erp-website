@@ -21,11 +21,8 @@ const strokes = [
   { rest: "top-[16.5px]", open: "-translate-y-[5.25px] -rotate-45" },
 ];
 
-/* What the four-dot button opens: the two ways to start, then the direct lines. */
-const moreLinks = [
-  { href: "/#build", label: "Build your ERP" },
-  { href: reviewHref, label: "Book a free review" },
-];
+/* What the four-dot button opens: the configurator, then the direct lines. Booking a review has its own button beside it. */
+const moreLinks = [{ href: "/#build", label: "Build your ERP" }];
 const directLines = [
   { href: `tel:+${company.phoneE164}`, label: company.phoneDisplay },
   { href: `mailto:${company.email}`, label: company.email },
@@ -115,13 +112,13 @@ export function Nav() {
 
         <div className="flex shrink-0 items-center gap-2">
           <div ref={moreRef} className="relative hidden lg:block">
-            <nav aria-label="Main" className="flex h-11 items-center gap-0.5 rounded-md bg-white/[0.08] px-1.5">
+            <nav aria-label="Main" className="flex h-11 items-center gap-0.5 rounded-lg bg-white/[0.08] px-1.5">
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   aria-current={pathname === link.href ? "page" : undefined}
-                  className="mono-label rounded-sm px-3 py-2 whitespace-nowrap text-white/80 transition-colors duration-150 ease-out hover:bg-white/10 hover:text-white aria-[current=page]:bg-white/10 aria-[current=page]:text-white"
+                  className="flex h-8 items-center rounded-sm px-3 text-caption font-medium whitespace-nowrap text-white/80 transition-colors duration-150 ease-out hover:bg-white/10 hover:text-white aria-[current=page]:bg-white/10 aria-[current=page]:text-white"
                 >
                   {link.label}
                 </Link>
@@ -157,19 +154,19 @@ export function Nav() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.25, ease: swift }}
-                  className="absolute top-full right-0 mt-2 w-72 rounded-md bg-white p-2 shadow-float"
+                  className="absolute top-full right-0 mt-2 w-72 rounded-xl bg-white p-2.5 shadow-float"
                 >
                   <ul>
                     {moreLinks.map((l) => (
                       <li key={l.href}>
                         <Link href={l.href} onClick={closeMore} className={moreItem}>
                           {l.label}
-                          <ArrowUpRight aria-hidden className="size-4 shrink-0 text-muted" />
+                          <ArrowUpRight aria-hidden className="size-4 shrink-0 text-muted" strokeWidth={1.5} />
                         </Link>
                       </li>
                     ))}
                   </ul>
-                  <p className="mono-label mt-2 border-t border-line px-3 pt-3 pb-1 text-muted">Talk to us</p>
+                  <p className="mt-2 border-t border-line px-3 pt-3 pb-1 text-sub font-medium text-muted">Talk to us</p>
                   <ul>
                     {directLines.map((l) => (
                       <li key={l.href}>
@@ -274,7 +271,7 @@ export function Nav() {
               className="flex shrink-0 flex-col gap-2 px-page pt-4 pb-8"
             >
               <ButtonLink href={reviewHref} className="w-full">
-                Book a free review
+                Book a free process review
               </ButtonLink>
               <ButtonLink href={whatsappHref} variant="light" external className="w-full">
                 Chat on WhatsApp

@@ -17,9 +17,9 @@ export function Process() {
       <SectionHeader
         id="process-title"
         label="How we work"
-        title="Understand first. Improve next. Build last."
-        accent="Build last."
-        body="Technology follows the design, never the reverse."
+        title="We map your process before we write any software."
+        accent="before we write any software."
+        body="Three steps, in this order, on every project."
         align="center"
       />
       <StepTrail steps={steps} />

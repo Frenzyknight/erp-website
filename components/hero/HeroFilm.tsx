@@ -2,16 +2,15 @@
 
 import { useEffect, useRef } from "react";
 import { HeroArt } from "@/components/ui/HeroArt";
+import { STAR_PATH } from "@/components/ui/Logo";
 import { createHeroScene, type HeroLook } from "@/components/hero/scene";
-import { goLite, isLite, isSiteReady, setSiteReady, siteOpenedAt } from "@/lib/device";
+import { goLite, isLite } from "@/lib/device";
 import { useReducedMotionSafe } from "@/lib/hooks";
 
 /* Seconds of holding to run the film through. */
-const LENGTH = 8;
-/* On arrival, how long the star is kept after the loading screen starts to open, in milliseconds: until the opening has cleared it. */
-const ARRIVAL = 520;
+const LENGTH = 5;
 /* Seconds the picture takes to go home from the end of the film once the hold is let go. Less from earlier in the film, which has less far to go. */
-const RETURN = 1.6;
+const RETURN = 1.2;
 /* Seconds to pick the film up again where it was left, when the hold is taken up on the way home. */
 const RESUME = 0.5;
 /* How long a press must last, in milliseconds, before it counts as a hold. A finger gets longer, so a scroll never starts the film. */
@@ -40,6 +39,9 @@ const CUES = [
   { from: 0.38, to: 0.61, place: "left-1/2 -translate-x-1/2" },
   { from: 0.64, to: 0.85, place: "right-[var(--page-pad)]" },
 ];
+/* The name comes in under the star as it closes, and stays until the hold is let go. */
+const NAME = { from: 0.84, to: 1 };
+const NAME_GAP = 28;
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
@@ -48,16 +50,11 @@ const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
  * look, with the headline and actions (the children) laid over it. Pressing
  * and holding anywhere on the picture plays a film: the page's text and the
  * navigation step aside, the camera travels through the ribbons while the
- * words appear one at a time, and the ribbons end as the Polaris star.
- * Letting go does not run the film backwards: the ribbons and the camera
- * go straight from wherever they are to the picture at rest. A ring follows
- * the pointer to say so, and fills as the film runs.
- *
- * On arrival the same journey home is the page's opening. Behind the loading
- * screen the picture waits as the star, the end of the film; the screen opens
- * onto it (see components/layout/Loader.tsx), and the star then comes home to
- * the page's look and brings the text in with it. A slow device, and one with
- * reduced motion, opens on the picture at rest instead.
+ * words appear one at a time, and the ribbons end as the Polaris star with
+ * the name under it. Letting go does not run the film backwards: the ribbons
+ * and the camera go straight from wherever they are to the picture at rest.
+ * An outline of the star follows the pointer to say so, and traces itself
+ * over as the film runs.
  *
  * The picture is fitted to the device before it is first shown: it is timed,
  * and drawn with fewer pixels until it is quick enough. A slow device gets
@@ -99,12 +96,15 @@ export function HeroFilm({
 
     const root = document.documentElement;
     const ring = section.querySelector<HTMLElement>("[data-ring]");
-    const arc = section.querySelector<SVGCircleElement>("[data-arc]");
+    const arc = section.querySelector<SVGPathElement>("[data-arc]");
+    const name = section.querySelector<HTMLElement>("[data-name]");
     // Each letter comes and goes at its own moment, in a scattered order that is the same on every visit.
-    const letters = Array.from(section.querySelectorAll<HTMLElement>("[data-word]")).flatMap((word, w) =>
+    // The name's letters come the same way, and do not go.
+    const letters = [...section.querySelectorAll<HTMLElement>("[data-word]"), ...(name ? [name] : [])].flatMap((word, w) =>
       Array.from(word.children, (el, l) => ({
         el: el as HTMLElement,
-        cue: CUES[w],
+        cue: word === name ? NAME : CUES[w],
+        stays: word === name,
         turn: Math.abs(Math.sin(l * 12.9898 + w * 78.233) * 43758.5453) % 1,
         shown: 0,
       })),
@@ -132,8 +132,6 @@ export function HeroFilm({
     let rate = 0;
     // How far the picture has gone home since the hold was let go, from 0 (where the film left it) to 1 (at rest).
     let home = 0;
-    // True from the picture's first frame behind the loading screen until it has come home from the star and the text is back.
-    let arriving = false;
     let pressedAt = 0;
     let grace = GRACE.mouse;
     let playing = false;
@@ -234,13 +232,6 @@ export function HeroFilm({
       held = on;
       section.toggleAttribute("data-held", on);
     };
-    // The arrival is over, however it ended. If the loading screen was leaving the text's entrance to this hero, it is due now.
-    const endArrival = () => {
-      if (!arriving) return;
-      arriving = false;
-      if (siteOpenedAt()) setSiteReady();
-    };
-
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw);
       // However fast the screen, the picture is drawn sixty times a second at most, and thirty on a slow device.
@@ -257,14 +248,9 @@ export function HeroFilm({
       film = clamp01(film + rate * dt);
       if (film === 1) rate = 0;
 
-      // On arrival the star is kept, as if held, until the loading screen has opened onto it. The pace is not judged meanwhile.
-      const opened = siteOpenedAt();
-      const waiting = arriving && !(opened && now - opened > ARRIVAL);
-      if (arriving) watchFrom = now + 1500;
-
       // Let go, the picture goes straight home, and the film is back at its start once it is there.
       // Held again on the way, it comes back to where the film was left and the film carries on.
-      if (held || waiting) {
+      if (held) {
         home = Math.max(0, home - dt / RESUME);
       } else if (film > 0) {
         home += dt / (RETURN * (0.45 + 0.55 * film));
@@ -276,7 +262,6 @@ export function HeroFilm({
       }
       // The page's text comes back while the picture is still settling, so the two arrive together.
       setPlaying(held || (film > 0.035 && home < 0.6));
-      if (!playing) endArrival();
       // What the ring and the words show of the film: all of it while held, and less and less on the way home.
       const kept = film * (1 - home * home * (3 - 2 * home));
       const wordsKept = clamp01(1 - home * 4);
@@ -298,15 +283,19 @@ export function HeroFilm({
         ringY += (toY - ringY) * glide;
         ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0)`;
         const crowded = !follow && !roomy && !playing;
-        // It keeps out of the arrival, and shows once the text is back.
-        ring.style.opacity = (follow && pointer.onLink && !held) || kept > 0.93 || crowded || arriving ? "0" : "1";
+        ring.style.opacity = (follow && pointer.onLink && !held) || kept > 0.93 || crowded ? "0" : "1";
         arc.style.strokeDashoffset = (1 - kept).toFixed(4);
+      }
+
+      // The name stands under the star wherever the camera puts it.
+      if (name && film > NAME.from && scene) {
+        name.style.transform = `translate3d(-50%, ${(scene.starFoot() * height + NAME_GAP).toFixed(1)}px, 0)`;
       }
 
       for (const letter of letters) {
         const at = (film - letter.cue.from) / (letter.cue.to - letter.cue.from);
         const arrived = clamp01((at - letter.turn * 0.24) / 0.16);
-        const left = clamp01((at - 0.6 - letter.turn * 0.24) / 0.16);
+        const left = letter.stays ? 0 : clamp01((at - 0.6 - letter.turn * 0.24) / 0.16);
         const shown = Math.round(arrived * (1 - left) * wordsKept * 100) / 100;
         if (shown === letter.shown) continue;
         letter.shown = shown;
@@ -320,8 +309,6 @@ export function HeroFilm({
       last = performance.now();
       // The page is still settling when the picture first runs, so the pace is not judged straight away.
       watchFrom = last + 1500;
-      // The star stands alone: the text and the navigation are out of the way before the loading screen opens.
-      if (arriving) setPlaying(true);
       frame = requestAnimationFrame(draw);
     };
     const stop = () => {
@@ -332,7 +319,6 @@ export function HeroFilm({
       home = 0;
       setHeld(false);
       setPlaying(false);
-      endArrival();
       for (const letter of letters) {
         letter.shown = 0;
         letter.el.style.opacity = "0";
@@ -383,15 +369,7 @@ export function HeroFilm({
     fit().then(() => {
       if (gone) return;
       fitted = true;
-      // Fitted while the loading screen is still up, the picture starts at the end of its film, as the star.
-      // Only if it is in view, though, which a page reloaded part of the way down is not: out of view the
-      // picture is not run, and the star would still be standing there whenever the page was scrolled back up.
-      const box = section.getBoundingClientRect();
-      arriving = !still && !lite && !siteOpenedAt() && box.bottom > 0 && box.top < window.innerHeight;
-      if (arriving) film = 1;
       scene?.render(20, film, 0, 0);
-      // Behind the loading screen there is nobody to fade in for: the picture is simply there when the screen lifts.
-      if (!isSiteReady()) canvas.style.transition = "none";
       section.dataset.art = "live";
       if (still) section.dataset.film = "off";
       if (onScreen) start();
@@ -438,7 +416,6 @@ export function HeroFilm({
       section.removeEventListener("contextmenu", guardMenu);
       window.removeEventListener("blur", release);
       scene?.dispose();
-      canvas.style.transition = "";
       delete section.dataset.art;
       delete section.dataset.film;
     };
@@ -471,6 +448,17 @@ export function HeroFilm({
             ))}
           </p>
         ))}
+        {/* Placed by the script, under the star. */}
+        <p
+          data-name
+          className="absolute top-0 left-1/2 font-display text-h3 tracking-[-0.02em] whitespace-nowrap"
+        >
+          {Array.from("Polaris Consulting", (letter, l) => (
+            <span key={l} className="opacity-0">
+              {letter}
+            </span>
+          ))}
+        </p>
       </div>
 
       <div
@@ -486,27 +474,25 @@ export function HeroFilm({
         aria-hidden
         className="pointer-events-none absolute top-0 left-0 opacity-0 transition-opacity duration-300 ease-out group-data-[film=off]/hero:hidden motion-reduce:hidden"
       >
+        {/* Strokes are in the star's own units: 0.34 is one pixel at this size. */}
         <svg
-          viewBox="0 0 88 88"
+          viewBox="1 1 30 30"
           fill="none"
           stroke="white"
-          className="absolute -top-11 -left-11 size-22 transition-transform duration-500 ease-swift group-data-held/hero:scale-90"
+          strokeLinejoin="round"
+          className="absolute -top-11 -left-11 size-22 overflow-visible transition-transform duration-500 ease-swift group-data-held/hero:scale-90"
         >
-          <circle cx="44" cy="44" r="43" strokeOpacity="0.35" />
-          <circle
+          <path d={STAR_PATH} strokeWidth="0.34" strokeOpacity="0.35" />
+          <path
             data-arc
-            cx="44"
-            cy="44"
-            r="43"
-            strokeWidth="1.5"
+            d={STAR_PATH}
+            strokeWidth="0.51"
             pathLength="1"
             strokeDasharray="1"
             strokeDashoffset="1"
-            transform="rotate(-90 44 44)"
           />
-          <path d="M22 44h6M60 44h6" strokeWidth="1.5" />
         </svg>
-        <p className="mono-label absolute top-15 left-0 -translate-x-1/2 whitespace-nowrap text-white transition-opacity duration-300 ease-out in-data-hero-film:opacity-0">
+        <p className="absolute top-15 left-0 text-sub font-medium -translate-x-1/2 whitespace-nowrap text-white transition-opacity duration-300 ease-out in-data-hero-film:opacity-0">
           <span className="pointer-coarse:hidden">Click and hold</span>
           <span className="hidden pointer-coarse:inline">Press and hold</span>
         </p>

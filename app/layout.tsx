@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Covered_By_Your_Grace, Geist_Mono, Hanken_Grotesk, Inter } from "next/font/google";
+import { Geist_Mono, Hanken_Grotesk, Inter } from "next/font/google";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
-import { Loader } from "@/components/layout/Loader";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { company } from "@/lib/content";
 import "./globals.css";
@@ -24,14 +23,6 @@ const sans = Inter({
 const mono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
-});
-
-/* The handwriting. It is only used for a few words well below the fold, so it is not preloaded. */
-const scribble = Covered_By_Your_Grace({
-  variable: "--font-grace",
-  weight: "400",
-  subsets: ["latin"],
-  preload: false,
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -84,7 +75,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable} ${scribble.variable} antialiased`}>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable} antialiased`}>
       <body className="min-h-dvh overflow-x-clip">
         <script
           type="application/ld+json"
@@ -92,14 +83,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
           }}
         />
-        <Loader fonts={[display, sans, mono, scribble].map((face) => face.style.fontFamily)} />
-        {/* Without scripts nothing is waited for, and nothing would lift the screen until its own timer ran out. */}
-        <noscript>
-          <style>{".loader{display:none}"}</style>
-        </noscript>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-white focus:px-5 focus:py-4 focus:mono-label focus:text-navy"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-white focus:px-5 focus:py-4 focus:text-caption focus:font-medium focus:text-navy"
         >
           Skip to content
         </a>

@@ -3,9 +3,9 @@ import { ScrollText } from "@/components/motion/ScrollText";
 
 /**
  * One large paragraph on navy, to the right of its label, that lights up word by word as the visitor scrolls.
- * `scribble` is a phrase from the text that is written in by hand, in the accent colour.
+ * A sentence wrapped in ** in `text` is stressed: it ends brighter than the rest.
  */
-export function Statement({ label, text, scribble }: { label: string; text: string; scribble?: string }) {
+export function Statement({ label, text }: { label: string; text: string }) {
   return (
     <Section tone="navy">
       <div className={columns}>
@@ -13,7 +13,7 @@ export function Statement({ label, text, scribble }: { label: string; text: stri
           <Eyebrow onDark>{label}</Eyebrow>
         </div>
         <div className="lg:col-span-8 lg:col-start-5">
-          <ScrollText text={text} scribble={scribble} className="font-display text-h3 text-white" />
+          <ScrollText text={text} className="font-display text-h3 text-pretty text-white" />
         </div>
       </div>
     </Section>

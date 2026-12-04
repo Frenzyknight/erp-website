@@ -9,9 +9,10 @@ const bigLink =
 const smallLink = "inline-block py-2.5 text-body md:py-1.5 text-white transition-colors duration-200 ease-out hover:text-sky";
 const finePrint = "text-sub text-white/55";
 
+/* Booking a review is the button over the running name, so it is not listed again here. */
 const actions = [
   { href: "/#build", label: "Build your ERP" },
-  { href: "/#contact", label: "Book a review" },
+  { href: "/custom-erp#modules", label: "The modules" },
 ];
 
 /**
@@ -23,8 +24,8 @@ const actions = [
 export function Footer() {
   return (
     <footer className="relative z-[1] -mt-[var(--sheet-r)] rounded-t-[var(--sheet-r)] bg-white">
-      {/* Full width and opaque, so nothing of the line shows beside the panel while it is covered. */}
-      <div className="relative z-[2] rounded-t-[var(--sheet-r)] bg-white px-4 pt-4 md:px-7 md:pt-7">
+      {/* Full width and opaque, so nothing of the line shows beside the panel while it is covered. Its inset is the sheet's corner less the panel's. */}
+      <div className="relative z-[2] rounded-t-[var(--sheet-r)] bg-white px-1.5 pt-1.5 md:px-2 md:pt-2">
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 rounded-xl bg-navy px-6 py-8 md:grid-cols-4 md:gap-x-12 md:gap-y-40 md:rounded-2xl md:p-16">
           <nav aria-label="Pages">
             <ul className="md:space-y-1">
@@ -104,7 +105,7 @@ export function Footer() {
         {/* The pair of actions sits over the line, dead centre, while the name runs behind it. */}
         <div className="absolute left-1/2 top-1/2 z-[2] flex -translate-x-1/2 -translate-y-[calc(50%+12px)] items-center gap-2 md:gap-3">
           <ButtonLink href="/#contact" size="lg" className="shadow-float">
-            Book a free review
+            Book a free process review
           </ButtonLink>
           {/* One action is all a phone has room for; the second joins from "sm". */}
           <div className="hidden sm:block">

@@ -92,7 +92,7 @@ const head = "flex items-center justify-between gap-4 px-5 py-4 md:px-6 md:py-5"
 function Status({ live, children }: { live: boolean; children: React.ReactNode }) {
   return (
     <p className="flex shrink-0 items-center gap-3">
-      <span className="mono-label grid justify-items-end whitespace-nowrap">
+      <span className="grid justify-items-end text-caption font-medium whitespace-nowrap">
         <span className={`[grid-area:1/1] ${live ? "invisible" : ""}`}>Setting up</span>
         <span className={`[grid-area:1/1] ${live ? "" : "invisible"}`}>Live</span>
       </span>
@@ -183,7 +183,7 @@ export function CrmRollout() {
                 style={{ "--span": phase.steps.length } as React.CSSProperties}
                 className="lg:[grid-column:span_var(--span)]"
               >
-                <p className="mono-label flex items-center gap-3 pl-10 text-muted lg:pl-0 lg:pr-6">
+                <p className="flex items-center gap-3 pl-10 text-caption font-medium text-muted lg:pl-0 lg:pr-6">
                   <span className="text-navy">Phase {p + 1}</span>
                   {phase.name}
                   <span aria-hidden className="h-px min-w-4 flex-1 bg-mist/70" />

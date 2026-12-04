@@ -11,18 +11,21 @@
   /*
    * Palette: the Polaris colours, each in a fixed role.
    * "navy" is the canvas: the page itself is navy, and the light sections sit
-   * on it as rounded sheets. "blue" is the single accent: the main button, the
-   * highlighted phrase in a heading, progress and active states. On navy,
-   * "sky" stands in for blue wherever it is text, so it stays legible, and
-   * "mist" is the muted text. "night" is one step deeper than navy, for the
-   * hero artwork. The neutrals are tinted towards blue: "surface" for the
-   * quiet sheet and cards, "line" for dividers and the stronger panels.
+   * on it as rounded sheets. "blue" is the single accent: the main button,
+   * the hero's highlighted phrase, progress and active states. On navy, "sky"
+   * stands in for blue wherever it is text, so
+   * it stays legible, and "mist" is the muted text. "night" is one step deeper
+   * than navy, for the hero artwork. The neutrals are tinted towards blue:
+   * "surface" for the quiet sheet and cards, "line" for dividers and the
+   * stronger panels, "faint" for text that is deliberately set back, at large
+   * sizes only. "danger" is for errors.
    */
   --color-ink: #0b1b2e;
   --color-navy: #0b1f3a;
   --color-night: #050e1e;
   --color-slate: #46566b;
-  --color-muted: #5b6b80;
+  --color-muted: #526277;
+  --color-faint: #8593a7;
   --color-mist: #b4c2d6;
   --color-line: #e1e7ef;
   --color-surface: #f5f7fb;
@@ -30,13 +33,13 @@
   --color-blue: #2b5cf0;
   --color-blue-deep: #1e46c7;
   --color-sky: #8db0ff;
+  --color-danger: #b42318;
+  --color-danger-tint: #fdeceb;
 
   /*
    * Three families. "display" sets every heading, light and large. "sans" is
-   * the reading face. "mono" is for the small capital labels: buttons, the
-   * navigation, section names and figures' captions. "scribble" is not a
-   * fourth voice: it is the handwriting for the one phrase a statement has
-   * written in by hand.
+   * the reading face, and sets buttons and the navigation too. "mono" is only
+   * for what is read as data: codes, counters and figures in the mock-ups.
    */
   --font-display:
     var(--font-hanken), ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -44,9 +47,8 @@
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-scribble: var(--font-grace), "Bradley Hand", "Segoe Print", cursive;
 
-  /* Radius scale. Corners are tight: 4 for controls inside a panel, 7 for buttons and fields, 10 for cards and panels. */
+  /* Radius scale. Corners are tight: 4 for controls inside a panel, 7 for buttons and fields, 10 for cards and panels. A corner inside a padded one is the outer radius less the padding. */
   --radius-*: initial;
   --radius-sm: 4px;
   --radius-md: 7px;
@@ -143,6 +145,144 @@
   --animate-scene-scan: scene-scan 8s linear infinite both;
   --animate-scene-select: scene-select 8s var(--ease-swift) infinite both;
   --animate-scene-beam: scene-beam 8s ease-out infinite both;
+
+  /*
+   * The moves inside a card's illustration. Unlike a picture's, these loop
+   * for as long as the card is on the page, so they are slow and small: a
+   * tile hovers, a light breathes, a spark runs down a wire. Each one rests
+   * in its finished state, which is what the lite site and reduced motion show.
+   */
+  --animate-art-float: art-float 5s ease-in-out infinite alternate;
+  --animate-art-breathe: art-breathe 3s ease-in-out infinite alternate;
+  --animate-art-drift: art-drift 1.4s linear infinite;
+  --animate-art-spark: art-spark 4.5s ease-in-out infinite;
+  --animate-art-orbit: art-orbit 9s linear infinite;
+  --animate-art-ring: art-ring 4.5s ease-out infinite;
+  --animate-art-twinkle: art-twinkle 6s var(--ease-swift) infinite;
+  --animate-art-pan: art-pan 7s ease-in-out infinite alternate;
+  --animate-art-focus: art-focus 7s ease-in-out infinite alternate;
+  --animate-art-request: art-request 9s linear infinite both;
+  --animate-art-verdict: art-verdict 9s linear infinite both;
+
+  @keyframes art-float {
+    to {
+      transform: translateY(calc(var(--u) * -6));
+    }
+  }
+  @keyframes art-breathe {
+    from {
+      opacity: 0.3;
+    }
+  }
+  /* A dashed wire: its dashes move along it by one dash and gap, so the repeat never shows. */
+  @keyframes art-drift {
+    to {
+      stroke-dashoffset: -8;
+    }
+  }
+  /* A spark on a wire measured as 100 long: it enters from before the start, leaves past the end, and waits there. */
+  @keyframes art-spark {
+    0% {
+      stroke-dashoffset: 16;
+    }
+    45%,
+    100% {
+      stroke-dashoffset: -102;
+    }
+  }
+  /* The same spark on a closed loop, which it goes round without stopping. */
+  @keyframes art-orbit {
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+  /* A ring that spreads from behind something and fades. */
+  @keyframes art-ring {
+    0% {
+      opacity: 0.7;
+      transform: scale(0.55);
+    }
+    60%,
+    100% {
+      opacity: 0;
+      transform: scale(1.5);
+    }
+  }
+  /* Dims and pops back: for a row of things that light up one after another. */
+  @keyframes art-twinkle {
+    0%,
+    20%,
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+    4% {
+      opacity: 0.25;
+      transform: scale(0.7);
+    }
+    11% {
+      opacity: 1;
+      transform: scale(1.25);
+    }
+  }
+  /*
+   * A lens crossing a chart. "pan" moves the lens and "focus" moves the
+   * circle that the lit copy of the chart is clipped to; they share a
+   * duration and an ease so the two stay together.
+   */
+  @keyframes art-pan {
+    to {
+      transform: translateX(calc(var(--u) * 120));
+    }
+  }
+  @keyframes art-focus {
+    to {
+      clip-path: circle(calc(var(--u) * 54) at calc(var(--u) * 270) calc(var(--u) * 98));
+    }
+  }
+  /*
+   * A request on its way in through the layers of the security diagram. It
+   * appears, travels down as far as --to, fades there and waits out the rest
+   * of the loop. "verdict" is what meets it where it stops, and shares its
+   * loop, so giving both the same animation-delay keeps them together.
+   */
+  @keyframes art-request {
+    0% {
+      opacity: 0;
+      translate: 0 0;
+    }
+    3% {
+      opacity: 1;
+      translate: 0 0;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+    }
+    20% {
+      opacity: 1;
+      translate: 0 var(--to);
+    }
+    26%,
+    100% {
+      opacity: 0;
+      translate: 0 var(--to);
+    }
+  }
+  @keyframes art-verdict {
+    0%,
+    18% {
+      opacity: 0;
+      scale: 0.6;
+    }
+    22%,
+    34% {
+      opacity: 1;
+      scale: 1;
+    }
+    42%,
+    100% {
+      opacity: 0;
+      scale: 1;
+    }
+  }
 
   /* The footer's track holds the name four times, so half its width is exactly two copies. */
   @keyframes marquee {
@@ -463,10 +603,7 @@
   padding-inline: var(--page-pad);
 }
 
-/*
- * The small capital label, set in the monospace face. Buttons, navigation
- * links, section names and card captions all use it.
- */
+/* The small capital label, set in the monospace face. Only for what is read as data: counters, codes and figures. */
 @utility mono-label {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
@@ -635,6 +772,7 @@
    */
   .scene {
     container-type: inline-size;
+    font-variant-numeric: tabular-nums;
   }
 
   /* The dashed shaft of an arrow in a picture: dashes and gaps of 0.75 units each, in the text colour. */
@@ -665,78 +803,131 @@
   }
 
   /*
-   * The loading screen (components/layout/Loader.tsx). It covers the page from
-   * the first paint and opens once the page is ready. The script opens it; if
-   * the script never runs, the last animation here lifts it, a few seconds on.
+   * An illustration at the head of a card. It is drawn on a stage of 420 by
+   * 200 units, and --u is one of those units. The stage is as wide as the
+   * card, so the drawing shrinks with a narrow card; once a unit reaches
+   * 1.25px it stops growing, the stage stays in the middle and only the
+   * backdrop gets wider. Spacing, type and radius are re-based on the unit,
+   * as in a scene, so the ordinary utilities draw at the stage's scale.
    */
-  .loader {
-    position: fixed;
-    inset: 0;
-    z-index: 200;
-    display: grid;
-    place-items: center;
-    background: var(--color-night);
-    transition:
-      opacity 0.5s ease-out,
-      visibility 0s 0.5s;
-    animation: loader-lift 0.5s ease-out 7s forwards;
+  .art {
+    container-type: inline-size;
   }
 
-  /* The script has taken over, and lifts the screen itself. */
-  .loader[data-live] {
-    animation: none;
+  .art > * {
+    --u: min(0.238cqw, 1.25px);
+    --spacing: calc(var(--u) * 4);
+    --radius-sm: calc(var(--u) * 4);
+    --radius-md: calc(var(--u) * 7);
+    --radius-lg: calc(var(--u) * 10);
+    --radius-xl: calc(var(--u) * 14);
+    --text-micro: calc(var(--u) * 11);
+    --text-micro--line-height: calc(var(--u) * 14);
+    --text-sub: calc(var(--u) * 12);
+    --text-sub--line-height: calc(var(--u) * 16);
+    letter-spacing: -0.011em;
   }
 
-  /* The plain way out, for reduced motion: a fade. */
-  .loader[data-state="lifting"] {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
+  /* The backdrop: light falling from the top onto a faint grid, 28 units to a square, that fades out towards the edges. */
+  .art-backdrop {
+    background-image:
+      radial-gradient(
+        58% 95% at 50% 0%,
+        color-mix(in srgb, var(--color-sky) 36%, transparent),
+        color-mix(in srgb, var(--color-sky) 10%, transparent) 55%,
+        transparent 78%
+      ),
+      linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+    background-size:
+      auto,
+      calc(var(--u) * 28) calc(var(--u) * 28),
+      calc(var(--u) * 28) calc(var(--u) * 28);
+    background-position: center top;
+    mask-image: radial-gradient(80% 105% at 50% 12%, black 35%, transparent 100%);
   }
 
-  /* Opening, the dark is the drawing inside the screen, with the star cut out of it, and the page can be reached through it. */
-  .loader[data-state="opening"] {
-    background: none;
-    pointer-events: none;
+  /* The two materials everything on a stage is made of: dark glass, and the lit glass of the one thing the drawing is about. */
+  .art-glass {
+    border: 1px solid rgb(255 255 255 / 0.14);
+    background-image: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-sky) 20%, var(--color-navy)),
+      color-mix(in srgb, var(--color-sky) 8%, var(--color-navy))
+    );
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      0 calc(var(--u) * 10) calc(var(--u) * 24) rgb(5 14 30 / 0.45);
   }
 
-  .loader-foot {
-    transition: opacity 0.25s ease-out;
+  .art-lit {
+    border: 1px solid color-mix(in srgb, var(--color-sky) 75%, white);
+    background-image: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-sky) 65%, var(--color-blue)),
+      var(--color-blue)
+    );
+    color: white;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.5),
+      0 0 calc(var(--u) * 44) color-mix(in srgb, var(--color-sky) 55%, transparent),
+      0 calc(var(--u) * 12) calc(var(--u) * 28) rgb(5 14 30 / 0.5);
   }
 
-  .loader[data-state="opening"] .loader-foot {
-    opacity: 0;
+  /*
+   * The same stage on a pale card. The backdrop is a cool light falling from
+   * the top onto a grid of dots, 28 units apart. The materials are paper: a
+   * white sheet for what is there, and a dashed outline for what is missing.
+   */
+  .art-paper {
+    background-image:
+      radial-gradient(
+        58% 95% at 50% 0%,
+        color-mix(in srgb, var(--color-blue) 9%, transparent),
+        transparent 78%
+      ),
+      radial-gradient(circle, rgb(11 31 58 / 0.2) 1px, transparent 1.5px);
+    background-size:
+      auto,
+      calc(var(--u) * 28) calc(var(--u) * 28);
+    background-position: center top;
+    mask-image: radial-gradient(80% 105% at 50% 12%, black 35%, transparent 100%);
   }
 
-  /* The line under the count. The script sets how much of it is filled. */
-  .loader-bar {
-    transform: scaleX(0);
-    transform-origin: left;
+  .art-sheet {
+    border: 1px solid var(--color-line);
+    background-color: white;
+    box-shadow:
+      0 1px 2px rgb(11 27 46 / 0.04),
+      0 calc(var(--u) * 10) calc(var(--u) * 24) rgb(11 27 46 / 0.08);
   }
 
-  /* A quarter turn and a rest. The star has four points, so every turn ends looking as it began. */
-  .loader-star {
-    animation: loader-turn 1.3s var(--ease-swift) infinite;
+  .art-ghost {
+    border: 1px dashed var(--color-mist);
   }
 
-  @keyframes loader-turn {
-    0% {
-      transform: none;
-    }
-    35% {
-      transform: rotate(45deg) scale(1.15);
-    }
-    80%,
-    100% {
-      transform: rotate(90deg);
-    }
+  /*
+   * A point of light, for where the grid's lines cross: a core, a halo and a
+   * soft glow, painted as gradients in a box much larger than the core. A
+   * box as small as the core would be rounded to whole pixels unevenly, and
+   * the point would come out oval.
+   */
+  .art-node {
+    background-image:
+      radial-gradient(
+        circle closest-side,
+        var(--color-sky) 0 20%,
+        color-mix(in srgb, var(--color-sky) 24%, transparent) 23% 42%,
+        transparent 46%
+      ),
+      radial-gradient(circle closest-side, color-mix(in srgb, var(--color-sky) 30%, transparent), transparent);
   }
 
-  @keyframes loader-lift {
-    to {
-      opacity: 0;
-      visibility: hidden;
-    }
+  /* A spark on a wire that is measured as 100 long. It rests before the wire's start, out of sight. */
+  .art-spark {
+    stroke-dasharray: 14 114;
+    stroke-dashoffset: 16;
+    filter: drop-shadow(0 0 calc(var(--u) * 3) var(--color-sky));
   }
 
   /*
@@ -791,13 +982,28 @@
 }
 
 /*
+ * A picture's moves are not a loop. Each plays its story once, when the
+ * picture is the one being read (its block carries data-active), and until
+ * then stands in its finished state. Unlayered, so it outranks the animation
+ * utilities.
+ */
+.scene :is([class*="animate-scene-"], .animate-ping) {
+  animation-iteration-count: 1;
+  animation-play-state: paused;
+}
+
+[data-active] .scene :is([class*="animate-scene-"], .animate-ping) {
+  animation-play-state: running;
+}
+
+/*
  * The lite site keeps the motion that explains something (entrances, the
  * hero's film, anything that answers a press) and stops what only loops for
- * show: the moves inside the pictures, the pulsing lights and the footer's
- * running line. Each is cut short to its last frame, which is its finished
- * state.
+ * show: the moves inside the pictures and the cards' illustrations, the
+ * pulsing lights and the footer's running line. Each is cut short to its last
+ * frame, which is its finished state.
  */
-[data-perf="lite"] :is([class*="animate-scene-"], .animate-ping, .animate-marquee) {
+[data-perf="lite"] :is([class*="animate-scene-"], [class*="animate-art-"], .animate-ping, .animate-marquee) {
   animation-duration: 0.01ms !important;
   animation-delay: 0s !important;
   animation-iteration-count: 1 !important;

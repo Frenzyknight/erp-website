@@ -22,9 +22,9 @@ function hoverTone(i: number) {
 }
 
 /**
- * The eight modules, two to a row. Each is a pale card with its icon on a
+ * The modules, two to a row. Each is a pale card with its icon on a
  * tile at the left, which turns navy or blue on hover; beside it the name, what the
- * module is for, and what is inside it in small capitals. On a phone they are
+ * module is for, and what is inside it. On a phone they are
  * swiped through two at a time, one above the other.
  */
 export function ModulesGrid() {
@@ -32,8 +32,8 @@ export function ModulesGrid() {
     <Section id="modules" labelledBy="modules-title">
       <SectionHeader
         id="modules-title"
-        label="The modules"
-        title="Eight modules. Take only the ones you need."
+        label=""
+        title="Ten modules. Take only the ones you need."
         accent="Take only the ones you need."
         body="Each one is designed around your processes, and they all connect, so the business runs on one flow."
       />
@@ -47,18 +47,18 @@ export function ModulesGrid() {
         {erpModules.map((m, i) => (
           <li key={m.id}>
             <Reveal delay={(i % 2) * 0.06} className="h-full">
-              <article className="group flex h-full gap-4 rounded-lg bg-surface p-2.5 md:gap-6">
+              <article className="group flex h-full gap-4 rounded-lg bg-surface p-1.5 md:gap-6">
                 <span
-                  className={`grid w-20 shrink-0 place-items-center rounded-md bg-line text-navy transition-colors duration-300 ease-out group-hover:text-white sm:w-28 ${
+                  className={`grid w-20 shrink-0 place-items-center rounded-sm bg-line text-navy transition-colors duration-300 ease-out group-hover:text-white sm:w-28 ${
                     hoverTone(i)
                   }`}
                 >
-                  <ModuleIcon id={m.id} className="size-7" />
+                  <ModuleIcon id={m.id} className="size-6" />
                 </span>
-                <div className="flex min-w-0 flex-1 flex-col py-2.5 pr-2.5">
-                  <h3 className="text-h5 text-navy">{m.name}</h3>
+                <div className="flex min-w-0 flex-1 flex-col py-3.5 pr-3.5">
+                  <h3 className="text-h5 text-balance text-navy">{m.name}</h3>
                   <p className="mt-1.5 text-caption text-muted">{m.outcome}</p>
-                  <p className="mono-label mt-auto pt-6 text-navy/70">{m.features.join(" / ")}</p>
+                  <p className="mt-auto pt-6 text-caption text-navy">{m.features.join(" · ")}</p>
                 </div>
               </article>
             </Reveal>

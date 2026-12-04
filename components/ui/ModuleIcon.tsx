@@ -5,7 +5,9 @@ import {
   Handshake,
   Landmark,
   Package,
+  Puzzle,
   ShoppingCart,
+  Truck,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -17,12 +19,14 @@ const icons: Record<ModuleId, LucideIcon> = {
   inventory: Package,
   production: Factory,
   quality: BadgeCheck,
+  logistics: Truck,
   finance: Landmark,
   hr: Users,
   dashboards: ChartColumn,
+  custom: Puzzle,
 };
 
 export function ModuleIcon({ id, className = "size-5" }: { id: ModuleId; className?: string }) {
   const Icon = icons[id];
-  return <Icon aria-hidden className={className} />;
+  return <Icon aria-hidden className={className} strokeWidth={1.5} />;
 }

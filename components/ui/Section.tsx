@@ -46,7 +46,7 @@ export function Section({
   );
 }
 
-/** The small capital label that names a section, after a square dot. */
+/** The short label that names a section, after a square dot. Only where the heading alone would not say what the section is. */
 export function Eyebrow({
   children,
   onDark = false,
@@ -57,8 +57,8 @@ export function Eyebrow({
   className?: string;
 }) {
   return (
-    <p className={`mono-label flex items-center gap-2.5 ${onDark ? "text-white" : "text-navy"} ${className}`}>
-      <span aria-hidden className="size-1 shrink-0 rounded-[1px] bg-current" />
+    <p className={`flex items-center gap-2.5 text-caption font-medium ${onDark ? "text-white" : "text-navy"} ${className}`}>
+      <span aria-hidden className="size-1.5 shrink-0 bg-current" />
       {children}
     </p>
   );

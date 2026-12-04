@@ -1,13 +1,21 @@
-import type { LucideIcon } from "lucide-react";
+import type { ComponentType } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { Carousel } from "@/components/ui/Carousel";
 import { Section, SectionHeader } from "@/components/ui/Section";
 import { Reveal } from "@/components/motion/Reveal";
 
+/** A figure someone else has published, with what it measures and where it comes from. */
+type Stat = { value: string; label: string; source: string; href: string };
+
 /**
- * The outcomes as a row of tiles under the heading, so the section fills its
- * width: each tile has its icon and number at the top and its name and one
- * line at the foot. Swiped through one at a time on a phone, two across on a
- * tablet, four on a desktop.
+ * The outcomes as illustrated cards on navy, two across: each card is headed
+ * by its own illustration (see BenefitArt), with its name and one line under
+ * it. Swiped through one at a time on a phone.
+ *
+ * A card may carry a figure that backs its claim. On a wide card it stands
+ * beside the words, and on a narrow one under them. The figure is never ours,
+ * so it always carries a link to whoever published it, and `note` under the
+ * cards says so in words.
  */
 export function Benefits({
   id,
@@ -15,48 +23,70 @@ export function Benefits({
   title,
   accent,
   items,
-  tone = "white",
+  note,
 }: {
   id: string;
-  label: string;
+  label?: string;
   title: string;
   /** A phrase from the title to set in the accent colour. */
   accent?: string;
-  items: { icon: LucideIcon; title: string; body: string }[];
-  tone?: "white" | "surface" | "navy";
+  items: { art: ComponentType; title: string; body: string; stat?: Stat }[];
+  /** A line under the cards, for saying where their figures come from. */
+  note?: string;
 }) {
-  const onDark = tone === "navy";
-  const tile = onDark ? "bg-white/[0.06]" : tone === "surface" ? "bg-white" : "bg-surface";
-
   return (
-    <Section tone={tone} labelledBy={id}>
-      <SectionHeader id={id} label={label} title={title} accent={accent} align="left" onDark={onDark} />
+    <Section tone="navy" labelledBy={id}>
+      <SectionHeader id={id} label={label} title={title} accent={accent} align="left" onDark />
 
       <Carousel
         as="ul"
         label={title}
         until="sm"
-        onDark={onDark}
+        onDark
         className="mt-12 md:mt-20"
-        track="sm:grid sm:grid-cols-2 sm:gap-2 lg:grid-cols-4 lg:gap-3"
+        track="sm:grid sm:grid-cols-2 sm:gap-2 lg:gap-3"
       >
-        {items.map(({ icon: Icon, title, body }, i) => (
+        {items.map(({ art: Art, title, body, stat }, i) => (
           <li key={title}>
             <Reveal delay={i * 0.06} className="h-full">
-              <div className={`flex h-full min-h-[12rem] flex-col rounded-lg p-5 md:p-6 lg:min-h-[15rem] ${tile}`}>
-                <div className="flex items-start justify-between gap-4">
-                  <Icon aria-hidden className={`size-7 shrink-0 ${onDark ? "text-sky" : "text-blue"}`} strokeWidth={1.25} />
-                  <span aria-hidden className={`mono-label ${onDark ? "text-white/50" : "text-muted"}`}>
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
+              <div className="group/card @container flex h-full flex-col overflow-hidden rounded-xl border border-white/10 bg-linear-to-b from-white/[0.08] to-white/[0.03] transition-colors duration-300 ease-out hover:border-sky/40">
+                <Art />
+
+                <div className="flex flex-1 flex-col gap-5 p-5 md:p-6 @lg:flex-row @lg:gap-6">
+                  <div className="@lg:flex-1">
+                    <h3 className="text-h5 text-balance text-white">{title}</h3>
+                    <p className="mt-2 max-w-[26rem] text-body text-pretty text-white/70">{body}</p>
+                  </div>
+
+                  {stat && (
+                    <div className="mt-auto border-t border-white/15 pt-5 @lg:mt-0 @lg:w-[42%] @lg:border-t-0 @lg:border-l @lg:pt-0 @lg:pl-6">
+                      <p className="font-display text-h3 text-white tabular-nums">{stat.value}</p>
+                      {/* Room for two lines, so the rule above every figure in a row of narrow cards falls at the same height. */}
+                      <p className="mt-1 text-caption text-pretty text-white/70 sm:min-h-10 @lg:min-h-0">{stat.label}</p>
+                      <a
+                        href={stat.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 inline-flex min-h-6 items-center gap-1 text-sub font-medium text-sky underline decoration-current/30 underline-offset-4 transition-colors duration-200 ease-out hover:text-white hover:decoration-current"
+                      >
+                        {stat.source}
+                        <ArrowUpRight aria-hidden className="size-3.5" strokeWidth={1.5} />
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    </div>
+                  )}
                 </div>
-                <h3 className={`mt-auto pt-10 text-h5 ${onDark ? "text-white" : "text-navy"}`}>{title}</h3>
-                <p className={`mt-2 text-body text-pretty ${onDark ? "text-white/70" : "text-muted"}`}>{body}</p>
               </div>
             </Reveal>
           </li>
         ))}
       </Carousel>
+
+      {note && (
+        <Reveal delay={0.2}>
+          <p className="mt-6 max-w-[44rem] text-caption text-pretty text-white/55">{note}</p>
+        </Reveal>
+      )}
     </Section>
   );
 }

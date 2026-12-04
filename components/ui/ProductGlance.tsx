@@ -39,7 +39,7 @@ export function ErpGlance({ className = "" }: { className?: string }) {
         <span className="size-2 rounded-full bg-line" />
         <span className="size-2 rounded-full bg-line" />
         <span className="ml-2 text-micro font-semibold text-ink">Your ERP</span>
-        <span className="ml-auto text-micro text-muted">6 of 8 modules</span>
+        <span className="ml-auto text-micro text-muted">6 of 10 modules</span>
       </div>
 
       <div className="grid gap-2 bg-surface p-2">

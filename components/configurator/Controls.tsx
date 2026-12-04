@@ -11,7 +11,7 @@ import { setBlueprint } from "@/lib/blueprint-store";
  * A legend normally sits on its fieldset's top border. Floating it at full
  * width puts it inside the padding instead; the group that follows clears it.
  */
-const legend = "mono-label float-left mb-4 w-full text-muted";
+const legend = "float-left mb-4 w-full text-caption font-medium text-navy";
 const group = "clear-both flex w-full flex-wrap gap-1.5";
 
 function Chips<T extends string>({
@@ -76,7 +76,7 @@ export function Controls({ bp }: { bp: Blueprint }) {
                 <span className="flex-1">{m.name}</span>
                 <Check
                   aria-hidden
-                  strokeWidth={2.5}
+                  strokeWidth={1.5}
                   className={`hidden size-4 shrink-0 xl:block ${on ? "opacity-100" : "opacity-0"}`}
                 />
               </label>

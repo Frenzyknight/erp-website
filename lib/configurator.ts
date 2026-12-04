@@ -53,9 +53,12 @@ const moduleWeight: Record<ModuleId, number> = {
   inventory: 2,
   production: 3,
   quality: 1.5,
+  logistics: 1.5,
   finance: 2.5,
   hr: 2,
   dashboards: 1,
+  // Not known until the requirement is: counted as a module of ordinary size.
+  custom: 2,
 };
 
 const sizeFactor: Record<TeamSize, number> = {

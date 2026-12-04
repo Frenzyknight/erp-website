@@ -2,7 +2,6 @@
 
 import { createContext, useContext } from "react";
 import { motion, type HTMLMotionProps } from "motion/react";
-import { useSiteReady } from "@/lib/device";
 
 type RevealProps = HTMLMotionProps<"div"> & { delay?: number };
 
@@ -22,17 +21,15 @@ export const RevealGroup = createContext<boolean | null>(null);
 
 /**
  * Content rises into place once, the first time it scrolls into view. A long, hard ease-out, never springy.
- * Whatever is in view on arrival waits behind the loading screen, and rises as the screen lifts.
  */
 export function Reveal({ delay = 0, children, ...rest }: RevealProps) {
-  const ready = useSiteReady();
   const group = useContext(RevealGroup);
 
   return (
     <motion.div
       initial={hidden}
-      whileInView={group === null ? (ready ? shown : hidden) : undefined}
-      animate={group === null ? undefined : ready && group ? shown : hidden}
+      whileInView={group === null ? shown : undefined}
+      animate={group === null ? undefined : group ? shown : hidden}
       viewport={{ once: true, margin: "0px 0px -6% 0px" }}
       transition={{ duration: 1, delay, ease: riseEase }}
       {...rest}

@@ -263,18 +263,15 @@ export function StepTrail({ steps }: { steps: TrailStep[] }) {
               </span>
 
               <div
-                className={`rounded-lg bg-white p-2 transition-[box-shadow,translate] duration-700 ease-swift max-md:mt-7 max-md:flex-1 md:row-start-1 md:w-full md:max-w-[22rem] ${
+                className={`rounded-lg bg-white p-1.5 transition-[box-shadow,translate] duration-700 ease-swift max-md:mt-7 max-md:flex-1 md:row-start-1 md:w-full md:max-w-[22rem] ${
                   cardLeft ? "md:col-start-1 md:justify-self-end" : "md:col-start-3 md:justify-self-start"
                 } ${active ? "-translate-y-1 shadow-float" : "shadow-card"}`}
               >
-                <div aria-hidden className="h-48 overflow-hidden rounded-md border border-line bg-surface">
+                <div aria-hidden className="h-48 overflow-hidden rounded-sm border border-line bg-surface">
                   <Visual on={on} />
                 </div>
-                <div className="px-4 pb-4 pt-5">
-                  <p className={`mono-label transition-colors duration-500 ease-out ${active ? "text-blue" : "text-muted"}`}>
-                    Step {i + 1}
-                  </p>
-                  <h3 className="mt-2 text-h5 text-navy">{step.title}</h3>
+                <div className="px-4.5 pb-4.5 pt-5">
+                  <h3 className="text-h5 text-navy">{step.title}</h3>
                   <p className="mt-2 text-caption text-pretty text-muted">{step.body}</p>
                 </div>
               </div>
