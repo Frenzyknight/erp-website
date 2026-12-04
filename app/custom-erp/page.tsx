@@ -48,8 +48,8 @@ export default function CustomErpPage() {
         defaultView="pay"
         more={{ href: "#build", label: "Build your ERP" }}
       />
-      <Security />
       <Configurator />
+      <Security />
       <Contact />
     </>
   );

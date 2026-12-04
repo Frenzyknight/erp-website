@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
-import { StarMark } from "@/components/ui/Logo";
+import { Logo, StarMark } from "@/components/ui/Logo";
 import { company, navLinks, whatsappLink } from "@/lib/content";
 
 /* Each link is padded to a size a thumb can hit, and the lists take that much less space between their rows. */
-const bigLink =
-  "inline-block py-2 font-display text-h5 whitespace-nowrap text-white md:py-1 md:text-h4 transition-colors duration-200 ease-out hover:text-sky";
-const smallLink = "inline-block py-2.5 text-body md:py-1.5 text-white transition-colors duration-200 ease-out hover:text-sky";
+const link = "inline-block py-2 text-body text-white transition-colors duration-200 ease-out hover:text-sky md:py-1.5";
+const heading = "mb-3 text-caption font-medium text-white/55 md:mb-4";
 const finePrint = "text-sub text-white/55";
 
 /* Booking a review is the button over the running name, so it is not listed again here. */
@@ -26,63 +25,83 @@ export function Footer() {
     <footer className="relative z-[1] -mt-[var(--sheet-r)] rounded-t-[var(--sheet-r)] bg-white">
       {/* Full width and opaque, so nothing of the line shows beside the panel while it is covered. Its inset is the sheet's corner less the panel's. */}
       <div className="relative z-[2] rounded-t-[var(--sheet-r)] bg-white px-1.5 pt-1.5 md:px-2 md:pt-2">
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 rounded-xl bg-navy px-6 py-8 md:grid-cols-4 md:gap-x-12 md:gap-y-40 md:rounded-2xl md:p-16">
-          <nav aria-label="Pages">
-            <ul className="md:space-y-1">
-              {navLinks.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className={bigLink}>
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+        <div className="rounded-xl bg-navy px-6 pt-8 pb-6 md:rounded-2xl md:px-16 md:pt-16 md:pb-10">
+          <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
+            <div className="lg:col-span-5">
+              <div className="-my-3">
+                <Logo />
+              </div>
+              <p className="mt-5 max-w-[16em] font-display text-h4 text-balance text-white">{company.tagline}.</p>
+            </div>
 
-          <nav aria-label="Get started" className="justify-self-end md:justify-self-start">
-            <ul className="md:space-y-1">
-              {actions.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className={bigLink}>
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+            <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-[1fr_1fr_1.5fr] lg:col-span-7">
+              <nav aria-labelledby="footer-pages">
+                <h2 id="footer-pages" className={heading}>
+                  Pages
+                </h2>
+                <ul>
+                  {navLinks.map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} className={link}>
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
 
-          <ul aria-label="Contact" className="col-span-2 -my-2.5 md:col-span-1 md:-my-1.5">
-            <li>
-              {/* An address may break anywhere on a narrow column. */}
-              <a href={`mailto:${company.email}`} className={`${smallLink} break-all`}>
-                {company.email}
-              </a>
-            </li>
-            <li>
-              <a href={`tel:+${company.phoneE164}`} className={smallLink}>
-                {company.phoneDisplay}
-              </a>
-            </li>
-            <li>
-              <a
-                href={whatsappLink("Hi Polaris, I'd like to discuss a custom ERP for my business.")}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={smallLink}
-              >
-                Chat on WhatsApp
-              </a>
-            </li>
-          </ul>
+              <nav aria-labelledby="footer-start">
+                <h2 id="footer-start" className={heading}>
+                  Get started
+                </h2>
+                <ul>
+                  {actions.map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} className={link}>
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
 
-          <p className="col-span-2 text-md font-medium text-white/85 md:col-span-1">{company.tagline}.</p>
+              <div className="col-span-2 sm:col-span-1">
+                <h2 id="footer-contact" className={heading}>
+                  Contact
+                </h2>
+                <ul aria-labelledby="footer-contact">
+                  <li>
+                    {/* An address may break anywhere on a narrow column. */}
+                    <a href={`mailto:${company.email}`} className={`${link} break-all`}>
+                      {company.email}
+                    </a>
+                  </li>
+                  <li>
+                    <a href={`tel:+${company.phoneE164}`} className={link}>
+                      {company.phoneDisplay}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={whatsappLink("Hi Polaris, I'd like to discuss a custom ERP for my business.")}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={link}
+                    >
+                      Chat on WhatsApp
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
 
-          <p className={`col-span-2 self-end md:col-span-1 ${finePrint}`}>
-            Business consulting and technology solutions: custom ERP, post-sales CRM agents and process consulting.
-          </p>
-          <p className={`col-span-2 self-end md:col-span-3 ${finePrint}`}>
-            &copy; 2026 {company.name}. All rights reserved.
-          </p>
+          <div className="mt-12 flex flex-col gap-2 border-t border-white/10 pt-6 md:mt-20 md:flex-row md:items-baseline md:justify-between md:gap-8">
+            <p className={`max-w-[36rem] ${finePrint}`}>
+              Business consulting and technology solutions: custom ERP, post-sales CRM agents and process consulting.
+            </p>
+            <p className={`shrink-0 ${finePrint}`}>&copy; 2026 {company.name}. All rights reserved.</p>
+          </div>
         </div>
         {/* The white gap between the panel and the line travels with the panel. */}
         <div className="h-2 md:h-8" />
