@@ -42,7 +42,6 @@ export function Benefits({
         as="ul"
         label={title}
         until="sm"
-        onDark
         className="mt-12 md:mt-20"
         track="sm:grid sm:grid-cols-2 sm:gap-2 lg:gap-3"
       >

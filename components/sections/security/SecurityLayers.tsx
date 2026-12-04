@@ -87,7 +87,6 @@ function Ring({
           on ? "text-white" : "text-mist"
         }`}
       >
-        <span className={`mono-label transition-colors duration-300 ${on ? "text-sky" : "text-mist"}`}>{number(n)}</span>
         {layers[n].short}
       </span>
       {children}
@@ -184,10 +183,7 @@ export function SecurityLayers() {
                       <Icon aria-hidden className="size-5" strokeWidth={1.5} />
                     </span>
                     <span className="flex-1">
-                      <span aria-hidden className={`mono-label block transition-colors duration-300 ${on ? "text-blue" : "text-muted"}`}>
-                        {number(i)}
-                      </span>
-                      <span className="mt-1 block text-h5 text-balance text-navy">{layer.title}</span>
+                      <span className="block text-h5 text-balance text-navy">{layer.title}</span>
                     </span>
                     <Plus
                       aria-hidden

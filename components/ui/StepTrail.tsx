@@ -195,8 +195,8 @@ export function StepTrail({ steps }: { steps: TrailStep[] }) {
         {reduce ? <path {...line} /> : <motion.path {...line} style={{ pathLength: drawn }} />}
       </svg>
 
-      {/* The row is deeper than its cards, so the shadow under the step in front is not cut off; the controls move up into the spare room. */}
-      <Carousel as="ol" label="Steps" onChange={setSlide} track="max-md:-mb-12 max-md:pb-14">
+      {/* The row is deeper than its cards, so the shadow under the step in front is not cut off, and gives the room back below. */}
+      <Carousel as="ol" label="Steps" onChange={setSlide} track="max-md:-mb-10 max-md:pb-10">
         {steps.map((step, i) => {
           const { icon: Icon, Visual } = step;
           const on = i <= last;
