@@ -7,7 +7,7 @@ import { Disclosure } from "@/components/ui/Disclosure";
 import { Reveal } from "@/components/motion/Reveal";
 import { erpSecurity } from "@/lib/content";
 
-const { layers, assurances } = erpSecurity;
+const { layers } = erpSecurity;
 const icons = [KeyRound, BrickWallShield, Server];
 const number = (i: number) => String(i + 1).padStart(2, "0");
 
@@ -148,15 +148,6 @@ export function SecurityLayers() {
               <Request stops={3} after={6} />
             </span>
           </div>
-
-          <ul aria-label="What protects your data" className="mt-8 flex flex-wrap gap-1.5 lg:mt-auto lg:pt-10">
-            {assurances.map((a) => (
-              <li key={a} className={`${tagClass} bg-white/10 text-white`}>
-                <Check aria-hidden className="size-4 shrink-0 text-sky" strokeWidth={1.5} />
-                {a}
-              </li>
-            ))}
-          </ul>
         </div>
       </Reveal>
 

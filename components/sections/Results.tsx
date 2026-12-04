@@ -91,7 +91,7 @@ export function Results({
                 }}
               >
                 <Reveal>
-                  <div className="overflow-hidden rounded-lg border border-line">
+                  <div className="group/card overflow-hidden rounded-xl">
                     <Scene />
                   </div>
                   {/* From "lg" the list beside the pictures names each outcome, so the card does not repeat it. */}

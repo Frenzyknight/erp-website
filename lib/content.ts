@@ -272,7 +272,6 @@ export const erpCosts: { title: string; note?: string; body: string }[] = [
 export const erpSecurity = {
   intro:
     "Your ERP holds your costs, prices, vendor rates and customer records. We protect it with three layers: safe software, a firewall in front of it, and a secured server underneath.",
-  assurances: ["Role-based access", "Audit trail", "AES-256 encryption", "Your own cloud account"],
   /* Listed from the inside out: the software is nearest the data. `short` is the name a layer goes by in the diagram. */
   layers: [
     {

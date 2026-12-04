@@ -784,11 +784,14 @@
     );
   }
 
+  /* --u is the unit of the card illustrations (see ".art"), for the paper materials a picture shares with them. */
   .scene > * {
+    --u: min(0.238cqw, 1.25px);
     --spacing: 0.625cqw;
     --radius-sm: 0.625cqw;
     --radius-md: 1.09375cqw;
     --radius-lg: 1.5625cqw;
+    --radius-xl: 2.5cqw;
     --text-micro: 1.71875cqw;
     --text-micro--line-height: 2.1875cqw;
     --text-sub: 1.875cqw;
@@ -904,6 +907,19 @@
 
   .art-ghost {
     border: 1px dashed var(--color-mist);
+  }
+
+  /* A dark sheet on the paper: navy glass, lifted off it as the white sheets are. */
+  .art-dark {
+    background-image: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-sky) 12%, var(--color-navy)),
+      var(--color-navy)
+    );
+    color: white;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 calc(var(--u) * 12) calc(var(--u) * 28) rgb(11 27 46 / 0.2);
   }
 
   /*

@@ -9,6 +9,10 @@ import type { ModuleId } from "@/lib/content";
  * ".scene" in globals.css), so sizes here are in that panel's units.
  * Every name and figure is made up, and matches the dashboard preview.
  *
+ * They are drawn in the materials of the pale card illustrations (see
+ * CompareArt): a dotted paper backdrop lit from the top, white sheets for
+ * documents and records, and dark sheets for what the ERP shows.
+ *
  * Each picture replays a short story every eight seconds: its parts take
  * their turn one after another, left to right. The "animate-scene-*" moves all
  * share that loop, and "at" says how many seconds into it a part's turn comes.
@@ -19,26 +23,26 @@ const at = (seconds: number) => ({ animationDelay: `${seconds}s` });
 /* On navy the wash is the lighter blue, so it shows. */
 const skyGlow = "[--glow:color-mix(in_srgb,var(--color-sky)_55%,transparent)]";
 
+/* A panel inside a dark sheet. */
+const pane = "border border-white/10 bg-white/[0.06]";
+
 function Scene({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div role="img" aria-label={label} className="scene aspect-[16/10] w-full overflow-hidden rounded-sm bg-surface">
-      <div aria-hidden className="relative size-full text-sub text-ink">
-        {children}
+    <div role="img" aria-label={label} className="scene aspect-[16/10] w-full overflow-hidden bg-surface">
+      <div aria-hidden className="relative size-full text-sub text-navy">
+        <span className="art-paper absolute inset-0 opacity-80 transition-opacity duration-500 ease-out group-hover/card:opacity-100" />
+        <div className="relative size-full">{children}</div>
       </div>
     </div>
   );
 }
 
-/** The badge and small capitals that name a column. */
+/** The tag that names a column: an icon in a disc and the name, on a white pill. */
 function Head({ icon, strong = false, children }: { icon: React.ReactNode; strong?: boolean; children: string }) {
   return (
-    <p
-      className={`flex flex-col items-center gap-2 text-micro font-semibold tracking-[0.08em] whitespace-nowrap uppercase ${
-        strong ? "text-ink" : "text-muted"
-      }`}
-    >
+    <p className="art-sheet flex items-center gap-2 rounded-full py-1 pr-3.5 pl-1 text-sub font-semibold whitespace-nowrap">
       <span
-        className={`grid size-8 place-items-center rounded-sm border border-line bg-white ${strong ? "text-blue" : "text-navy"}`}
+        className={`grid size-7 shrink-0 place-items-center rounded-full ${strong ? "bg-navy text-white" : "bg-line text-navy"}`}
       >
         {icon}
       </span>
@@ -71,9 +75,9 @@ function Arrow({ turn }: { turn: number }) {
   );
 }
 
-/** A grey bar standing in for a line of text. */
+/** A bar standing in for a line of text. */
 function Line({ className = "w-full" }: { className?: string }) {
-  return <span className={`block h-1.5 shrink-0 rounded-full bg-line ${className}`} />;
+  return <span className={`block h-1.5 shrink-0 rounded-full bg-navy/10 ${className}`} />;
 }
 
 /** The one value on a document that matters, picked out. It lights up on its turn. */
@@ -81,7 +85,7 @@ function Mark({ turn, children }: { turn: number; children: string }) {
   return (
     <span
       style={at(turn)}
-      className="animate-scene-glow self-start rounded-[3px] bg-tint px-1.5 py-0.5 font-mono text-micro font-semibold whitespace-nowrap text-blue"
+      className="animate-scene-glow self-start rounded-full bg-tint px-2 py-0.5 text-micro font-semibold whitespace-nowrap text-blue"
     >
       {children}
     </span>
@@ -100,15 +104,15 @@ export function CostScene() {
   return (
     <Scene label="A purchase request is checked against stock levels and approved inside the ERP">
       <div className="grid h-full grid-cols-[repeat(5,auto)] place-content-center items-center justify-items-center gap-3">
-        <Head icon={<FileText className="size-4" />}>Purchase request</Head>
+        <Head icon={<FileText className="size-3.5" />}>Purchase request</Head>
         <span />
-        <Head strong icon={<StarMark className="size-4" />}>
+        <Head strong icon={<StarMark className="size-3.5" />}>
           Your ERP
         </Head>
         <span />
-        <Head icon={<Package className="size-4" />}>Stores</Head>
+        <Head icon={<Package className="size-3.5" />}>Stores</Head>
 
-        <div className="flex h-48 w-38 flex-col gap-2 rounded-sm border border-line bg-white p-4 shadow-card">
+        <div className="art-sheet flex h-48 w-38 flex-col gap-2 rounded-xl p-4">
           <Line />
           <Line className="w-3/4" />
           <Mark turn={0.3}>Steel coils</Mark>
@@ -127,10 +131,10 @@ export function CostScene() {
 
         <Arrow turn={1.1} />
 
-        <div className="flex h-48 w-34 flex-col rounded-sm bg-navy p-3">
+        <div className="art-dark flex h-48 w-34 flex-col rounded-xl p-3">
           {/* The star sits in a halo, and a ring spreads from it as it turns. */}
           <div className="grid flex-1 place-items-center pb-3">
-            <span className="relative grid size-14 place-items-center rounded-full bg-white/8 ring-1 ring-white/15">
+            <span className="relative grid size-14 place-items-center rounded-full bg-white/8 shadow-[0_0_calc(var(--u)*24)_color-mix(in_srgb,var(--color-sky)_30%,transparent)] ring-1 ring-white/15">
               <span
                 style={at(2)}
                 className="absolute inset-0 animate-scene-ripple rounded-full border border-sky opacity-0 [--ripple:1.4]"
@@ -141,7 +145,7 @@ export function CostScene() {
             </span>
           </div>
           {/* One list, a row to a check. Each row lights up and is ticked again on its turn. */}
-          <ul className="flex flex-col divide-y divide-white/10 overflow-hidden rounded-sm bg-white/8">
+          <ul className={`flex flex-col divide-y divide-white/10 overflow-hidden rounded-lg ${pane}`}>
             {checks.map((c, i) => (
               <li
                 key={c}
@@ -162,17 +166,19 @@ export function CostScene() {
 
         <Arrow turn={3.5} />
 
-        <div className="flex h-48 w-44 flex-col rounded-sm bg-navy p-4">
+        <div className="art-dark flex h-48 w-44 flex-col rounded-xl p-4">
           <div className="flex items-center justify-between">
             <span className="text-micro font-semibold text-sky">Stock levels</span>
-            <span className="rounded-[3px] bg-white/10 px-1.5 py-0.5 font-mono text-micro text-mist">Live</span>
+            <span className={`rounded-full px-2 py-0.5 text-micro font-semibold text-mist ${pane}`}>Live</span>
           </div>
           <div className="relative mt-3 flex flex-1 items-end gap-1.5">
             {stock.map((h, i) => (
               <span
                 key={i}
                 style={{ height: `${h}%`, ...at(4.4 + i * 0.07) }}
-                className={`flex-1 origin-bottom animate-scene-regrow rounded-t-[2px] ${h < 65 ? "bg-white/30" : "bg-sky"}`}
+                className={`flex-1 origin-bottom animate-scene-regrow rounded-t-[3px] ${
+                  h < 65 ? "bg-white/15" : "bg-linear-to-b from-sky to-sky/50"
+                }`}
               />
             ))}
             {/* The reorder level: the three bars that end under it are the ones to buy. */}
@@ -205,11 +211,11 @@ export function FlowScene() {
             <li key={s} className="relative flex items-center gap-3">
               <span
                 style={at(0.3 + i * 0.45)}
-                className="grid size-9 shrink-0 animate-scene-bump place-items-center rounded-full bg-blue text-white [--bump:1.22]"
+                className="grid size-9 shrink-0 animate-scene-bump place-items-center rounded-full bg-blue text-white ring-4 ring-surface [--bump:1.22]"
               >
                 <Check className="size-4.5" strokeWidth={2.5} />
               </span>
-              <span className="flex flex-1 items-center justify-between rounded-sm border border-line bg-white px-4 py-3.5 shadow-card">
+              <span className="art-sheet flex flex-1 items-center justify-between rounded-xl px-4 py-3.5">
                 <span className="text-caption font-semibold">{s}</span>
                 <Line className="w-12" />
               </span>
@@ -219,16 +225,14 @@ export function FlowScene() {
 
         <Arrow turn={2.1} />
 
-        <div className="flex w-60 flex-col items-center rounded-md bg-navy px-5 py-10 text-center">
+        <div className="art-dark flex w-60 flex-col items-center rounded-xl px-5 py-10 text-center">
           <span className="block overflow-hidden font-display text-stat text-sky">
             <span style={at(3)} className="block animate-scene-rise">
               96.2%
             </span>
           </span>
-          <span className="mt-2 text-sub font-semibold tracking-[0.08em] whitespace-nowrap text-white uppercase">
-            On-time delivery
-          </span>
-          <span className="my-6 h-px w-24 bg-white/25" />
+          <span className="mt-2 text-sub font-semibold whitespace-nowrap text-white">On-time delivery</span>
+          <span className="my-6 h-px w-24 bg-white/15" />
           <span
             style={at(3.5)}
             className="inline-flex animate-scene-pop items-center gap-1.5 rounded-full bg-sky px-3 py-1.5 text-sub font-semibold whitespace-nowrap text-navy"
@@ -260,19 +264,23 @@ export function ControlScene() {
           {Array.from({ length: 20 }, (_, i) => (
             <span
               key={i}
-              style={at(0.24 + Math.floor(i / 5) * 0.37)}
-              className="relative grid size-12 animate-scene-flash place-items-center rounded-sm border border-line bg-white text-mist"
+              className="art-sheet relative grid size-12 place-items-center rounded-lg text-mist"
             >
-              <FileText className="size-5" strokeWidth={1.5} />
+              {/* The flash is a wash of its own, since it takes over the shadow of whatever it is on. */}
+              <span
+                style={at(0.24 + Math.floor(i / 5) * 0.37)}
+                className="absolute inset-0 animate-scene-flash rounded-[inherit]"
+              />
+              <FileText className="relative size-5" strokeWidth={1.5} />
               {i === picked && (
                 <>
                   {/* The picked look lies over the plain record, so the record is plain while it is being scanned. */}
-                  <span className="absolute -inset-px grid animate-scene-select place-items-center rounded-sm border border-blue bg-white text-blue ring-4 ring-blue/15">
+                  <span className="absolute -inset-px grid animate-scene-select place-items-center rounded-lg border border-blue bg-white text-blue ring-4 ring-blue/15">
                     <FileText className="size-5" strokeWidth={1.5} />
                   </span>
                   <span
                     style={at(1.9)}
-                    className="absolute -inset-px animate-scene-ripple rounded-sm border-2 border-blue opacity-0 [--ripple:1.7]"
+                    className="absolute -inset-px animate-scene-ripple rounded-lg border-2 border-blue opacity-0 [--ripple:1.7]"
                   />
                 </>
               )}
@@ -291,13 +299,13 @@ export function ControlScene() {
       {/* The beam widens from the right edge of the picked record to the height of the card, and grows out of its point. */}
       <span className="absolute top-18 left-43 h-64 w-57 origin-[0_61.7%] animate-scene-beam bg-linear-to-r from-blue/30 to-blue/10 [clip-path:polygon(0_61.7%,100%_3%,100%_97%)]" />
 
-      <div className="absolute top-18 right-16 flex h-64 w-44 flex-col gap-3 rounded-md border-2 border-navy bg-white p-3.5 shadow-float">
+      <div className="art-sheet absolute top-18 right-16 flex h-64 w-44 flex-col gap-3 rounded-xl border-2 border-navy p-3.5 shadow-float">
         <div className="flex items-center justify-between">
           <span className="grid size-7 shrink-0 place-items-center rounded-full bg-navy text-white">
             <UserRound className="size-3.5" />
           </span>
           {/* The badge reads "Approval" until the button is pressed, then "Approved" for a few seconds. */}
-          <span className="relative text-micro font-semibold tracking-[0.08em] whitespace-nowrap uppercase">
+          <span className="relative text-micro font-semibold whitespace-nowrap">
             <span
               style={at(4.1)}
               className="inline-flex animate-scene-swap-out items-center gap-1.5 rounded-full bg-tint px-2.5 py-1 text-blue"
@@ -314,8 +322,8 @@ export function ControlScene() {
             </span>
           </span>
         </div>
-        <span className="font-mono text-sub">purchase-order</span>
-        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden rounded-sm border border-line p-3">
+        <span className="text-sub font-semibold">purchase-order</span>
+        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden rounded-lg bg-surface p-3">
           <Line />
           <Mark turn={2.9}>Packaging</Mark>
           <Line className="w-5/6" />
@@ -325,7 +333,7 @@ export function ControlScene() {
         <div className="flex items-center gap-2">
           <span
             style={at(3.9)}
-            className="relative inline-flex h-8 flex-1 animate-scene-press items-center justify-center gap-1 rounded-sm bg-blue text-sub font-semibold text-white"
+            className="relative inline-flex h-8 flex-1 animate-scene-press items-center justify-center gap-1 rounded-lg bg-blue text-sub font-semibold text-white"
           >
             <Check className="size-3.5" strokeWidth={2.5} />
             Approve
@@ -334,7 +342,7 @@ export function ControlScene() {
               className="absolute top-1/2 left-1/2 -mt-3 -ml-3 size-6 animate-scene-ripple rounded-full border-2 border-white opacity-0"
             />
           </span>
-          <span className="inline-flex h-8 items-center rounded-sm border border-line px-3 text-sub font-semibold">
+          <span className="inline-flex h-8 items-center rounded-lg border border-line px-3 text-sub font-semibold">
             Reject
           </span>
         </div>
@@ -363,9 +371,9 @@ export function VisibilityScene() {
   return (
     <Scene label="Sales, stores and accounts feed one live dashboard showing revenue, open orders and on-time delivery">
       <div className="grid h-full grid-cols-[repeat(3,auto)] place-content-center items-center justify-items-center gap-3">
-        <Head icon={<Blocks className="size-4" />}>Modules</Head>
+        <Head icon={<Blocks className="size-3.5" />}>Modules</Head>
         <span />
-        <Head strong icon={<ChartColumn className="size-4" />}>
+        <Head strong icon={<ChartColumn className="size-3.5" />}>
           One dashboard
         </Head>
 
@@ -374,9 +382,9 @@ export function VisibilityScene() {
             <li
               key={id}
               style={at(0.3 + i * 0.3)}
-              className="flex animate-scene-bump items-center gap-2.5 rounded-sm border border-line bg-white p-3 shadow-card [--bump:1.06]"
+              className="art-sheet flex animate-scene-bump items-center gap-2.5 rounded-xl p-3 [--bump:1.06]"
             >
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-surface text-navy">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-line text-navy">
                 <ModuleIcon id={id} className="size-4" />
               </span>
               <span className="flex flex-col gap-1.5">
@@ -389,10 +397,10 @@ export function VisibilityScene() {
 
         <Arrow turn={1.2} />
 
-        <div className="flex h-48 w-80 flex-col rounded-sm bg-navy p-4 text-white">
+        <div className="art-dark flex h-48 w-80 flex-col rounded-xl p-4">
           <div className="flex items-center justify-between">
             <span className="text-micro font-semibold text-sky">This month</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2 py-0.5 text-micro font-semibold">
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-micro font-semibold ${pane}`}>
               <span className="relative flex size-1.5">
                 <span className="absolute inset-0 animate-ping rounded-full bg-sky" />
                 <span className="relative size-1.5 rounded-full bg-sky" />
@@ -402,7 +410,7 @@ export function VisibilityScene() {
           </div>
           <dl className="mt-3 grid grid-cols-3 gap-2">
             {figures.map((f, i) => (
-              <div key={f.label} className="rounded-sm bg-white/10 p-2.5">
+              <div key={f.label} className={`rounded-lg p-2.5 ${pane}`}>
                 <dt className="truncate text-micro text-mist">{f.label}</dt>
                 <dd className="mt-1 overflow-hidden text-body font-semibold whitespace-nowrap">
                   <span style={at(2.1 + i * 0.15)} className="block animate-scene-rise">
