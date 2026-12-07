@@ -149,13 +149,13 @@ export function EnquiryForm({
       {showBlueprint && (
         <div className="mt-6 flex items-center justify-between gap-3 rounded-lg bg-tint py-1.5 pl-4 pr-1.5">
           <p className="text-caption text-navy tabular-nums">
-            <span className="font-semibold">Your blueprint is attached:</span> {bp.modules.length}{" "}
-            {bp.modules.length === 1 ? "module" : "modules"}, about {estimateWeeks(bp)}&nbsp;weeks.
+            <span className="font-semibold">Your ERP plan is included:</span> {bp.modules.length}{" "}
+            {bp.modules.length === 1 ? "module" : "modules"}, live in about {estimateWeeks(bp)}&nbsp;weeks.
           </p>
           <button
             type="button"
             onClick={() => setDismissed(true)}
-            aria-label="Remove blueprint from enquiry"
+            aria-label="Remove your ERP plan from this enquiry"
             className="grid size-11 shrink-0 place-items-center rounded-sm text-navy transition-colors duration-200 ease-out hover:bg-white"
           >
             <X aria-hidden className="size-4" strokeWidth={1.5} />
@@ -167,11 +167,11 @@ export function EnquiryForm({
       <div className="mt-8 grid gap-5 sm:grid-cols-2">
         <Field name="name" label="Your name" autoComplete="name" state={state} />
         <Field name="company" label="Company" autoComplete="organization" state={state} />
-        <Field name="phone" label="Phone or WhatsApp" type="tel" autoComplete="tel" state={state} />
+        <Field name="phone" label="Phone or WhatsApp number" type="tel" autoComplete="tel" state={state} />
         <Field name="email" label="Work email" type="email" autoComplete="email" state={state} />
 
         <fieldset className="sm:col-span-2">
-          <legend className={labelClass}>I am interested in</legend>
+          <legend className={labelClass}>What can we help you with?</legend>
           <div className="flex flex-wrap gap-1.5" key={interest}>
             {interests.map((o) => (
               <label key={o.id} className={chipClass}>
@@ -184,7 +184,7 @@ export function EnquiryForm({
 
         <Field
           name="message"
-          label="What would you like to fix first?"
+          label="What would you like to improve first?"
           textarea
           optional
           state={state}

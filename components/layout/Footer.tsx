@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
+import { container } from "@/components/ui/Section";
 import { Logo, StarMark } from "@/components/ui/Logo";
 import { company, navLinks, whatsappLink } from "@/lib/content";
 
@@ -15,18 +16,19 @@ const actions = [
 ];
 
 /**
- * The last sheet: white, riding up over the navy section before it. A navy
- * panel inset from the page edges, then the name set very large and running
- * right to left as an endless line. The line is pinned to the bottom of the
- * screen behind the panel, so the panel uncovers it as it scrolls up.
+ * The navy of the page running on past the last section, its foot rounded
+ * where it lifts off a white band. On the band, the name set very large and
+ * running right to left as an endless line, the band's own foot rounded onto
+ * navy. The line is pinned to the bottom of the screen behind the navy, so the
+ * navy uncovers it as it scrolls up.
  */
 export function Footer() {
   return (
-    <footer className="relative z-[1] -mt-[var(--sheet-r)] rounded-t-[var(--sheet-r)] bg-white">
-      {/* Full width and opaque, so nothing of the line shows beside the panel while it is covered. Its inset is the sheet's corner less the panel's. */}
-      <div className="relative z-[2] rounded-t-[var(--sheet-r)] bg-white px-1.5 pt-1.5 md:px-2 md:pt-2">
-        <div className="rounded-xl bg-navy px-6 pt-8 pb-6 md:rounded-2xl md:px-16 md:pt-16 md:pb-10">
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
+    <footer className="relative z-[1] bg-white">
+      {/* Opaque, so nothing of the line shows beside the navy's rounded foot while it is covered. */}
+      <div className="relative z-[2] bg-transparent">
+        <div className={`${container} rounded-b-[var(--sheet-r)] bg-navy pb-6 md:pb-10`}>
+          <div className="grid gap-10 border-t border-white/10 pt-12 md:pt-16 lg:grid-cols-12 lg:gap-8">
             <div className="lg:col-span-5">
               <div className="-my-3">
                 <Logo />
@@ -96,18 +98,13 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="mt-12 flex flex-col gap-2 border-t border-white/10 pt-6 md:mt-20 md:flex-row md:items-baseline md:justify-between md:gap-8">
-            <p className={`max-w-[36rem] ${finePrint}`}>
-              Business consulting and technology solutions: custom ERP, post-sales CRM agents and process consulting.
-            </p>
-            <p className={`shrink-0 ${finePrint}`}>&copy; 2026 {company.name}. All rights reserved.</p>
+          <div className="mt-12 border-t border-white/10 pt-6 md:mt-20">
+            <p className={finePrint}>&copy; 2026 {company.name}. All rights reserved.</p>
           </div>
         </div>
-        {/* The white gap between the panel and the line travels with the panel. */}
-        <div className="h-2 md:h-8" />
       </div>
 
-      <div className="sticky bottom-0 z-[1] pb-6">
+      <div className="sticky bottom-0 z-[1] overflow-hidden rounded-b-[var(--sheet-r)] bg-white pb-6">
         <div aria-hidden className="overflow-hidden">
           <div className="flex w-max animate-marquee">
             {[0, 1, 2, 3].map((i) => (

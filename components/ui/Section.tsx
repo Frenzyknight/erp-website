@@ -87,7 +87,7 @@ export function SectionHeader({
   title: string;
   /** A phrase from the title to set in the accent colour. */
   accent?: string;
-  body?: string;
+  body?: React.ReactNode;
   align?: "split" | "left" | "center" | "side";
   size?: "h2" | "h3";
   onDark?: boolean;

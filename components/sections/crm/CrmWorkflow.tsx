@@ -16,7 +16,7 @@ export function CrmWorkflow() {
     <Section id="how-it-works" tone="surface" labelledBy="workflow-title">
       <SectionHeader
         id="workflow-title"
-        label="How it works"
+        label="Our Workflow"
         title="What happens after every bill"
         accent="after every bill"
         body="The agent connects to your existing billing and customer data, and handles the rest."

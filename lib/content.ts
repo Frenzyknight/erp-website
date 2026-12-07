@@ -24,7 +24,7 @@ export const statements = {
 export const process = [
   {
     title: "Understand",
-    body: "We map how your teams actually work: processes, people, approvals and pain points. Nothing is designed before this is clear.",
+    body: "We map how your teams work: processes, people, approvals and pain points. Nothing is designed before this is clear.",
   },
   {
     title: "Improve",
@@ -133,7 +133,7 @@ const answer = (mark: Mark, note: string, detail: string) => ({ mark, note, deta
 export const comparison = {
   options: [
     { id: "polaris", name: "Polaris Custom ERP", short: "Polaris", examples: "Built around your process" },
-    { id: "packaged", name: "Off-the-shelf ERP", short: "Off-the-shelf", examples: "e.g. SAP Business One, Odoo" },
+    { id: "packaged", name: "Standard ERP", short: "Standard ERP", examples: "e.g. SAP Business One, Odoo" },
     {
       id: "sheets",
       name: "Accounting software + spreadsheets",
@@ -190,20 +190,41 @@ export const comparison = {
   /*
    * What each is paid for. Only the two ERPs are set against each other
    * here, and the packaged one is described as a kind of product, with no
-   * vendor named.
+   * vendor named. `short` is the pair of answers a phone shows instead.
    */
   pricing: {
-    packaged: { name: "Typical packaged ERP", short: "Packaged ERP" },
+    packaged: { name: "Typical standard ERP", short: "Standard ERP" },
     rows: [
-      { label: "Per-user fees", polaris: "None", packaged: "Charged per user, every month" },
-      { label: "Implementation charges", polaris: "None", packaged: "Charged separately" },
-      { label: "Development", polaris: "Custom, built around your process", packaged: "Standard, same for everyone" },
-      { label: "Features you pay for", polaris: "Only what you use", packaged: "Full standard package, used or not" },
-      { label: "Annual maintenance (AMC)", polaris: "Yes", packaged: "Yes" },
+      {
+        label: "Per-user fees",
+        polaris: "None",
+        packaged: "Charged per user, every month",
+        short: ["None", "Every month"],
+      },
+      {
+        label: "Implementation charges",
+        polaris: "None",
+        packaged: "Charged separately",
+        short: ["None", "Extra"],
+      },
+      {
+        label: "Development",
+        polaris: "Custom, built around your process",
+        packaged: "Standard, same for everyone",
+        short: ["Custom", "Standard"],
+      },
+      {
+        label: "Features you pay for",
+        polaris: "Only what you use",
+        packaged: "Full standard package, used or not",
+        short: ["Only what you use", "Full package"],
+      },
+      { label: "Annual maintenance (AMC)", polaris: "Yes", packaged: "Yes", short: ["Yes", "Yes"] },
       {
         label: "Cloud hosting",
         polaris: "Billed directly to you by the cloud provider, annually",
         packaged: "Usually bundled into subscription fees",
+        short: ["Billed to you directly", "Bundled into fees"],
       },
     ],
   },
@@ -256,10 +277,12 @@ export const erpBenefits = [
 export const erpCosts: { title: string; note?: string; body: string }[] = [
   {
     title: "Custom development",
+    note: "One-time",
     body: "We build the software around your process, and you pay only for the features you need. There are no implementation charges and no per-user fees, so adding people to the system doesn\u2019t add to your bill.",
   },
   {
     title: "Annual maintenance (AMC)",
+    note: "10% of cost",
     body: "Once you\u2019re live, a yearly maintenance contract covers support, fixes and upkeep, so the system keeps working as your business does.",
   },
   {

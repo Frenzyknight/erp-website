@@ -8,7 +8,7 @@ import { Reveal } from "@/components/motion/Reveal";
 type Stat = { value: string; label: string; source: string; href: string };
 
 /**
- * The outcomes as illustrated cards on navy, two across: each card is headed
+ * The outcomes as pale illustrated cards on navy, two across: each card is headed
  * by its own illustration (see BenefitArt), with its name and one line under
  * it. Swiped through one at a time on a phone.
  *
@@ -48,25 +48,25 @@ export function Benefits({
         {items.map(({ art: Art, title, body, stat }, i) => (
           <li key={title}>
             <Reveal delay={i * 0.06} className="h-full">
-              <div className="group/card @container flex h-full flex-col overflow-hidden rounded-xl border border-white/10 bg-linear-to-b from-white/[0.08] to-white/[0.03] transition-colors duration-300 ease-out hover:border-sky/40">
+              <div className="group/card @container flex h-full flex-col overflow-hidden rounded-xl bg-surface [&>.art]:pt-4 md:[&>.art]:pt-8">
                 <Art />
 
-                <div className="flex flex-1 flex-col gap-5 p-5 md:p-6 @lg:flex-row @lg:gap-6">
+                <div className="flex flex-1 flex-col gap-5 px-5 pt-6 pb-8 md:px-6 md:pt-8 md:pb-10 @lg:flex-row @lg:gap-6">
                   <div className="@lg:flex-1">
-                    <h3 className="text-h5 text-balance text-white">{title}</h3>
-                    <p className="mt-2 max-w-[26rem] text-body text-pretty text-white/70">{body}</p>
+                    <h3 className="text-h5 text-balance text-navy">{title}</h3>
+                    <p className="mt-2 max-w-[26rem] text-body text-pretty text-muted">{body}</p>
                   </div>
 
                   {stat && (
-                    <div className="mt-auto border-t border-white/15 pt-5 @lg:mt-0 @lg:w-[42%] @lg:border-t-0 @lg:border-l @lg:pt-0 @lg:pl-6">
-                      <p className="font-display text-h3 text-white tabular-nums">{stat.value}</p>
+                    <div className="mt-auto border-t border-line pt-5 @lg:mt-0 @lg:w-[42%] @lg:border-t-0 @lg:border-l @lg:pt-0 @lg:pl-6">
+                      <p className="font-display text-h3 text-navy tabular-nums">{stat.value}</p>
                       {/* Room for two lines, so the rule above every figure in a row of narrow cards falls at the same height. */}
-                      <p className="mt-1 text-caption text-pretty text-white/70 sm:min-h-10 @lg:min-h-0">{stat.label}</p>
+                      <p className="mt-1 text-caption text-pretty text-muted sm:min-h-10 @lg:min-h-0">{stat.label}</p>
                       <a
                         href={stat.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-3 inline-flex min-h-6 items-center gap-1 text-sub font-medium text-sky underline decoration-current/30 underline-offset-4 transition-colors duration-200 ease-out hover:text-white hover:decoration-current"
+                        className="mt-3 inline-flex min-h-6 items-center gap-1 text-sub font-medium text-blue underline decoration-current/30 underline-offset-4 transition-colors duration-200 ease-out hover:text-navy hover:decoration-current focus-visible:outline-blue"
                       >
                         {stat.source}
                         <ArrowUpRight aria-hidden className="size-3.5" strokeWidth={1.5} />

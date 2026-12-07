@@ -45,7 +45,12 @@ export function Configurator() {
         id="build-title"
         title="Build your ERP"
         accent="your ERP"
-        body="Pick your industry and the modules you need. The preview updates as you go."
+        body={
+          <>
+            Pick your industry and the modules you need.
+            <span className="max-sm:hidden"> The preview updates as you go.</span>
+          </>
+        }
         align="center"
         onDark
       />
@@ -62,7 +67,8 @@ export function Configurator() {
         </div>
 
         <div className="space-y-2 lg:space-y-3">
-          <div className="relative rounded-lg bg-line p-1.5">
+          {/* A phone has no room for the screens, and the module buttons already show what is chosen, so it has no preview. */}
+          <div className="relative rounded-lg bg-line p-1.5 max-sm:hidden">
             <DashboardPreview modules={bp.modules} size={bp.size} />
             {!ready && (
               <p className="absolute top-4 right-4 flex items-center gap-2 rounded-sm bg-white px-2.5 py-1.5 text-sub font-medium text-muted shadow-card">
@@ -95,7 +101,7 @@ export function Configurator() {
             </div>
             <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
               <a
-                href={whatsappLink(`Hi Polaris, here is my ERP blueprint:\n${summarise(bp)}`)}
+                href={whatsappLink(`Hi Polaris, here is my ERP plan:\n${summarise(bp)}`)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={buttonClass("light", "sm:flex-1 lg:flex-none")}
@@ -108,7 +114,7 @@ export function Configurator() {
                 disabled={count === 0}
                 className={buttonClass("primary", "sm:flex-1 lg:flex-none")}
               >
-                <ButtonLabel>Send me this blueprint</ButtonLabel>
+                <ButtonLabel>Add this plan to my enquiry</ButtonLabel>
               </button>
             </div>
           </div>

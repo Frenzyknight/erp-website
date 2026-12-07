@@ -13,7 +13,6 @@ import {
   MessageSquareText,
   PackageCheck,
   PartyPopper,
-  PiggyBank,
   ReceiptText,
   Repeat,
   ShieldCheck,
@@ -25,36 +24,37 @@ import {
   TrendingDown,
   Truck,
   UserRound,
+  Wallet,
   Zap,
 } from "lucide-react";
 import { Chip, Node, Stage, Tile, Wire, Wires, at, glow, line, pin, tick, u, wait } from "@/components/ui/Art";
 
 /*
  * The illustrations at the head of the outcome cards, one per outcome: four
- * for the custom ERP and four for the CRM agent. They are made for navy.
+ * for the custom ERP and four for the CRM agent. They sit on pale cards.
  *
- * Every drawing is built from the same few parts (see Art): dark glass tiles
- * and chips, one lit tile for what the outcome is about, dashed wires that
- * sparks run along, and points of light where the backdrop's grid lines cross.
+ * Every drawing is built from the same few parts (see Art): white tiles and
+ * chips, one blue tile for what the outcome is about, dashed wires that
+ * sparks run along, and points of light where the backdrop's dots fall.
  */
 
 /* Custom ERP */
 
 const costs = [128, 108, 88, 68, 52, 38];
 
-/** Lower costs: spending steps down bar by bar to the lit one, and what is saved drops into the piggy bank. */
+/** Lower costs: spending steps down bar by bar to the lit one, and what is saved drops into the wallet. */
 export function CostArt() {
   return (
-    <Stage>
-      <span style={{ left: u(84), top: u(172), width: u(252) }} className="absolute h-px bg-white/20" />
+    <Stage light>
+      <span style={{ left: u(84), top: u(172), width: u(252) }} className="absolute h-px bg-navy/15" />
       {costs.map((h, i) => (
         <span
           key={h}
           style={{ left: u(96 + i * 40), top: u(172 - h), width: u(28), height: u(h) }}
           className={`absolute rounded-t-md border-x border-t bg-linear-to-b ${
             i === costs.length - 1
-              ? "border-sky from-sky to-blue/30 shadow-[0_0_calc(var(--u)*20)_color-mix(in_srgb,var(--color-sky)_55%,transparent)]"
-              : "border-sky/25 from-sky/35 to-sky/0"
+              ? "border-blue from-blue to-blue/25 shadow-[0_0_calc(var(--u)*20)_color-mix(in_srgb,var(--color-blue)_25%,transparent)]"
+              : "border-blue/20 from-blue/20 to-blue/0"
           }`}
         />
       ))}
@@ -65,18 +65,18 @@ export function CostArt() {
           strokeWidth="1.25"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="stroke-white/50"
+          className="stroke-navy/40"
         />
       </Wires>
       <Chip x={48} y={88} icon={<TrendingDown className="size-3.5" />} />
       <span
         style={{ ...at(322, 28), ...wait(-1.6) }}
-        className={`${pin} grid size-6 animate-art-float place-items-center rounded-full bg-sky text-navy`}
+        className={`${pin} grid size-6 animate-art-float place-items-center rounded-full bg-blue text-white`}
       >
         <IndianRupee className="size-3.5" strokeWidth={2.25} />
       </span>
       <Tile x={322} y={82} size="size-16" lit float={0}>
-        <PiggyBank className="size-8" strokeWidth={1.5} />
+        <Wallet className="size-8" strokeWidth={1.5} />
       </Tile>
       <Node x={364} y={140} />
       <Node x={56} y={140} delay={1.2} />
@@ -88,18 +88,18 @@ export function CostArt() {
 /** Faster operations: enquiry, quotation and order, each done, on one wire that climbs to the delivery. */
 export function SpeedArt() {
   return (
-    <Stage>
+    <Stage light>
       <Wires>
         <Wire d="M52 134 C96 134 96 114 140 114 S186 92 234 92 S296 72 344 72" spark={0.4} />
       </Wires>
       {/* The lines a fast thing leaves behind it. */}
       <span
         style={{ left: u(260), top: u(50), width: u(38) }}
-        className="absolute h-px animate-art-breathe bg-linear-to-r from-sky/0 to-sky"
+        className="absolute h-px animate-art-breathe bg-linear-to-r from-blue/0 to-blue"
       />
       <span
         style={{ left: u(270), top: u(96), width: u(32), ...wait(1.5) }}
-        className="absolute h-px animate-art-breathe bg-linear-to-r from-sky/0 to-sky"
+        className="absolute h-px animate-art-breathe bg-linear-to-r from-blue/0 to-blue"
       />
       <Tile x={52} y={134} size="size-11" badge={tick}>
         <MessageSquareText className="size-5" strokeWidth={1.5} />
@@ -110,7 +110,7 @@ export function SpeedArt() {
       <Tile x={234} y={92} size="size-13" badge={tick}>
         <PackageCheck className="size-6" strokeWidth={1.5} />
       </Tile>
-      <Tile x={344} y={72} size="size-18" lit float={0} badge={<Zap className="size-2.5 text-blue" fill="currentColor" />}>
+      <Tile x={344} y={72} size="size-18" lit float={0} badge={<Zap className="size-2.5 text-sky" fill="currentColor" />}>
         <Truck className="size-9" strokeWidth={1.5} />
       </Tile>
       <Chip x={104} y={48} icon={<CheckCheck className="size-3.5" />} />
@@ -125,7 +125,7 @@ export function SpeedArt() {
 /** Full control: one system, standing on its records, that roles, approvals and documents all report to. */
 export function ControlArt() {
   return (
-    <Stage>
+    <Stage light>
       <Wires>
         {/* Three plates seen from above, the top one lit. Drawn from the lowest up. */}
         {[24, 12, 0].map((drop, i) => (
@@ -134,8 +134,8 @@ export function ControlArt() {
             d={`M210 ${118 + drop} L286 ${142 + drop} L210 ${166 + drop} L134 ${142 + drop} Z`}
             strokeWidth="1.5"
             strokeLinejoin="round"
-            style={{ fill: `color-mix(in srgb, var(--color-sky) ${[6, 12, 26][i]}%, var(--color-navy))` }}
-            className={["stroke-sky/25", "stroke-sky/40", "stroke-sky"][i]}
+            style={{ fill: `color-mix(in srgb, var(--color-blue) ${[4, 8, 16][i]}%, white)` }}
+            className={["stroke-blue/20", "stroke-blue/35", "stroke-blue"][i]}
           />
         ))}
         <Wire d="M116 62 C146 62 146 80 174 80" spark={0.3} />
@@ -146,7 +146,7 @@ export function ControlArt() {
       {/* The light the shield throws down onto the top plate. */}
       <span
         style={{ ...at(210, 130), width: u(88), height: u(44) }}
-        className={`${pin} animate-art-breathe bg-linear-to-b from-sky/60 to-sky/0 [clip-path:polygon(24%_0,76%_0,100%_100%,0_100%)]`}
+        className={`${pin} animate-art-breathe bg-linear-to-b from-blue/30 to-blue/0 [clip-path:polygon(24%_0,76%_0,100%_100%,0_100%)]`}
       />
       <Tile x={210} y={82} size="size-18" lit float={0}>
         <ShieldCheck className="size-9" strokeWidth={1.5} />
@@ -156,7 +156,7 @@ export function ControlArt() {
         style={at(344, 56)}
         className={`${pin} art-glass flex items-center gap-1.5 rounded-full py-1.5 pr-3 pl-1.5 text-micro font-semibold whitespace-nowrap`}
       >
-        <span className="grid size-4.5 place-items-center rounded-full bg-sky text-navy">
+        <span className="grid size-4.5 place-items-center rounded-full bg-blue text-white">
           <Check className="size-3" strokeWidth={3} />
         </span>
         Approved
@@ -179,7 +179,7 @@ function Levels({ lit = false }: { lit?: boolean }) {
     <span
       key={i}
       style={{ left: u(42 + i * 23), top: u(166 - h), width: u(14), height: u(h) }}
-      className={`absolute rounded-t-sm ${lit ? "bg-linear-to-b from-white to-sky" : "bg-white/10"}`}
+      className={`absolute rounded-t-sm ${lit ? "bg-linear-to-b from-sky to-blue" : "bg-navy/10"}`}
     />
   ));
 }
@@ -187,8 +187,8 @@ function Levels({ lit = false }: { lit?: boolean }) {
 /** Clear visibility: the numbers are all there but dim, and a lens moving across them lights up whatever it is over. */
 export function VisibilityArt() {
   return (
-    <Stage>
-      <span style={{ left: u(28), top: u(166), width: u(364) }} className="absolute h-px bg-white/20" />
+    <Stage light>
+      <span style={{ left: u(28), top: u(166), width: u(364) }} className="absolute h-px bg-navy/15" />
       <Levels />
       {/* The lit copy, clipped to the lens. "art-focus" moves the clip as "art-pan" moves the lens. */}
       <div
@@ -198,13 +198,13 @@ export function VisibilityArt() {
         <Levels lit />
       </div>
       <span style={at(150, 98)} className={`${pin} size-27 animate-art-pan`}>
-        <span className="absolute inset-0 rounded-full border-2 border-sky bg-sky/10 shadow-[0_0_calc(var(--u)*28)_color-mix(in_srgb,var(--color-sky)_50%,transparent),inset_0_0_calc(var(--u)*16)_color-mix(in_srgb,var(--color-sky)_30%,transparent)]" />
+        <span className="absolute inset-0 rounded-full border-2 border-blue bg-blue/5 shadow-[0_0_calc(var(--u)*28)_color-mix(in_srgb,var(--color-blue)_25%,transparent),inset_0_0_calc(var(--u)*16)_color-mix(in_srgb,var(--color-blue)_15%,transparent)]" />
         {/* The handle leaves the rim at its lower right. */}
-        <span className="absolute top-[85.4%] left-[85.4%] h-1.5 w-7 origin-left -translate-y-1/2 rotate-45 rounded-full bg-sky" />
+        <span className="absolute top-[85.4%] left-[85.4%] h-1.5 w-7 origin-left -translate-y-1/2 rotate-45 rounded-full bg-blue" />
         <span className="art-glass absolute -top-3.5 left-[72%] flex items-center gap-1.5 rounded-full px-2.5 py-1 text-micro font-semibold whitespace-nowrap">
           <span className="relative flex size-1.5">
-            <span className="absolute inset-0 animate-ping rounded-full bg-sky" />
-            <span className="relative size-1.5 rounded-full bg-sky" />
+            <span className="absolute inset-0 animate-ping rounded-full bg-blue" />
+            <span className="relative size-1.5 rounded-full bg-blue" />
           </span>
           Live
         </span>
@@ -222,14 +222,14 @@ const loop = "M60 102 a150 60 0 1 1 300 0 a150 60 0 1 1 -300 0";
 /** More repeat purchases: the same customer's first, second and third order on one loop, each bigger than the last. */
 export function RepeatArt() {
   return (
-    <Stage>
+    <Stage light>
       <Wires>
         <path
           d={loop}
           strokeWidth="1.25"
           strokeLinecap="round"
           strokeDasharray="3 5"
-          className="animate-art-drift stroke-white/30"
+          className="animate-art-drift stroke-navy/25"
         />
         <path
           d={loop}
@@ -237,7 +237,7 @@ export function RepeatArt() {
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeDasharray="9 91"
-          className={`animate-art-orbit stroke-sky ${glow}`}
+          className={`animate-art-orbit stroke-blue ${glow}`}
         />
       </Wires>
       <Tile x={60} y={102} size="size-10" badge="1">
@@ -264,12 +264,12 @@ const occasions = [Cake, Gift, PartyPopper];
 /** Stronger loyalty: a greeting sent on the right day, by name, and the customer's heart for it. */
 export function LoyaltyArt() {
   return (
-    <Stage>
+    <Stage light>
       {occasions.map((Icon, i) => (
         <span
           key={i}
           style={at(74 + i * 36, 32)}
-          className={`${pin} grid size-7 place-items-center rounded-full ${i ? "art-glass text-sky" : "bg-sky text-navy"}`}
+          className={`${pin} grid size-7 place-items-center rounded-full ${i ? "art-glass text-blue" : "bg-blue text-white"}`}
         >
           <Icon className="size-3.5" strokeWidth={i ? 1.5 : 2} />
         </span>
@@ -279,31 +279,31 @@ export function LoyaltyArt() {
         className="art-glass absolute flex flex-col gap-2.5 rounded-xl rounded-bl-sm p-3.5"
       >
         <div className="flex items-center gap-2.5">
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-sky/15 text-sky">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-tint text-blue">
             <Cake className="size-4" strokeWidth={1.5} />
           </span>
           <span className="flex flex-col gap-1.5">
             <span className="font-semibold whitespace-nowrap">Happy birthday, Priya</span>
-            <span className={`${line} w-20 bg-white/20`} />
+            <span className={`${line} w-20 bg-navy/15`} />
           </span>
         </div>
-        <span className={`${line} bg-white/15`} />
+        <span className={`${line} bg-navy/10`} />
         <span className="flex items-center justify-end gap-1.5">
-          <span className={`${line} w-6 bg-white/15`} />
-          <CheckCheck className="size-3.5 text-sky" />
+          <span className={`${line} w-6 bg-navy/10`} />
+          <CheckCheck className="size-3.5 text-blue" />
         </span>
       </div>
-      <Heart style={{ ...at(352, 36), ...wait(-2) }} className={`${pin} size-4 animate-art-float text-sky`} fill="currentColor" />
-      <Heart style={{ ...at(372, 86), ...wait(-3.4) }} className={`${pin} size-3 animate-art-float text-sky/50`} fill="currentColor" />
+      <Heart style={{ ...at(352, 36), ...wait(-2) }} className={`${pin} size-4 animate-art-float text-blue`} fill="currentColor" />
+      <Heart style={{ ...at(372, 86), ...wait(-3.4) }} className={`${pin} size-3 animate-art-float text-blue/40`} fill="currentColor" />
       <Tile x={298} y={68} size="size-17" lit float={0}>
         <Heart className="size-8" fill="currentColor" strokeWidth={1.5} />
       </Tile>
       <span
         style={at(328, 156)}
-        className={`${pin} flex items-center gap-2 rounded-xl rounded-br-sm bg-sky px-3 py-2 text-navy`}
+        className={`${pin} flex items-center gap-2 rounded-xl rounded-br-sm bg-blue px-3 py-2 text-white`}
       >
         <Heart className="size-3.5" fill="currentColor" />
-        <span className={`${line} w-12 bg-navy/30`} />
+        <span className={`${line} w-12 bg-white/40`} />
       </span>
       <Node x={28} y={168} />
       <Node x={392} y={140} delay={1.2} />
@@ -314,13 +314,13 @@ export function LoyaltyArt() {
 /** More footfall: a campaign goes out, and customers from all around make their way back to the shop. */
 export function FootfallArt() {
   return (
-    <Stage>
-      <span style={at(318, 100)} className={`${pin} size-44 rounded-full border border-white/10`} />
-      <span style={at(318, 100)} className={`${pin} size-32 rounded-full border border-sky/25`} />
-      <span style={at(318, 100)} className={`${pin} size-32 animate-art-ring rounded-full border border-sky opacity-0`} />
+    <Stage light>
+      <span style={at(318, 100)} className={`${pin} size-44 rounded-full border border-navy/10`} />
+      <span style={at(318, 100)} className={`${pin} size-32 rounded-full border border-blue/20`} />
+      <span style={at(318, 100)} className={`${pin} size-32 animate-art-ring rounded-full border border-blue opacity-0`} />
       <span
         style={{ ...at(318, 100), ...wait(2.25) }}
-        className={`${pin} size-32 animate-art-ring rounded-full border border-sky opacity-0`}
+        className={`${pin} size-32 animate-art-ring rounded-full border border-blue opacity-0`}
       />
       <Wires>
         <Wire d="M80 44 C170 44 190 92 282 96" spark={0.2} />
@@ -332,12 +332,12 @@ export function FootfallArt() {
         [44, 104],
         [70, 164],
       ].map(([x, y]) => (
-        <span key={y} style={at(x, y)} className={`${pin} art-glass grid size-9 place-items-center rounded-full text-sky`}>
+        <span key={y} style={at(x, y)} className={`${pin} art-glass grid size-9 place-items-center rounded-full text-blue`}>
           <UserRound className="size-4.5" strokeWidth={1.5} />
         </span>
       ))}
       <Chip x={196} y={36} icon={<Megaphone className="size-3.5" />} />
-      <Tile x={318} y={100} size="size-18" lit float={0} badge={<MapPin className="size-3 text-blue" strokeWidth={2.5} />}>
+      <Tile x={318} y={100} size="size-18" lit float={0} badge={<MapPin className="size-3 text-sky" strokeWidth={2.5} />}>
         <Store className="size-9" strokeWidth={1.5} />
       </Tile>
       <Node x={392} y={28} />
@@ -349,7 +349,7 @@ export function FootfallArt() {
 /** Better reviews: a customer's review with its five stars lighting up one after another. */
 export function ReviewsArt() {
   return (
-    <Stage>
+    <Stage light>
       {/* The review before this one, behind it. */}
       <span
         style={{ ...at(176, 106), width: u(208), height: u(104) }}
@@ -357,15 +357,15 @@ export function ReviewsArt() {
       />
       <div style={{ ...at(198, 100), width: u(216) }} className={`${pin} art-glass flex flex-col gap-2.5 rounded-xl p-3.5`}>
         <div className="flex items-center gap-2.5">
-          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-sky/15 text-sky">
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-tint text-blue">
             <UserRound className="size-3.5" strokeWidth={1.5} />
           </span>
           <span className="flex flex-col gap-1.5">
-            <span className={`${line} w-16 bg-white/30`} />
-            <span className={`${line} w-10 bg-white/15`} />
+            <span className={`${line} w-16 bg-navy/20`} />
+            <span className={`${line} w-10 bg-navy/10`} />
           </span>
         </div>
-        <div className="flex gap-1 text-sky">
+        <div className="flex gap-1 text-blue">
           {[0, 1, 2, 3, 4].map((i) => (
             <Star
               key={i}
@@ -376,8 +376,8 @@ export function ReviewsArt() {
             />
           ))}
         </div>
-        <span className={`${line} bg-white/15`} />
-        <span className={`${line} w-2/3 bg-white/15`} />
+        <span className={`${line} bg-navy/10`} />
+        <span className={`${line} w-2/3 bg-navy/10`} />
       </div>
       <Tile x={330} y={56} size="size-16" lit float={0}>
         <ThumbsUp className="size-8" strokeWidth={1.5} />

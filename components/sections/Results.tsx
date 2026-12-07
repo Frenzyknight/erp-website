@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Eye, PiggyBank, ShieldCheck, Zap, type LucideIcon } from "lucide-react";
+import { Eye, ShieldCheck, Wallet, Zap, type LucideIcon } from "lucide-react";
 import { Carousel } from "@/components/ui/Carousel";
 import { Section, SectionHeader, columns } from "@/components/ui/Section";
 import { Reveal } from "@/components/motion/Reveal";
 import { ControlScene, CostScene, FlowScene, VisibilityScene } from "@/components/ui/ResultScenes";
 import { erpBenefits } from "@/lib/content";
 
-const icons: LucideIcon[] = [PiggyBank, Zap, ShieldCheck, Eye];
+const icons: LucideIcon[] = [Wallet, Zap, ShieldCheck, Eye];
 const scenes = [CostScene, FlowScene, ControlScene, VisibilityScene];
 
 /**

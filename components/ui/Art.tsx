@@ -9,6 +9,9 @@ import { Check } from "lucide-react";
  * those units, and the wires between them are drawn in an SVG with the same
  * coordinates.
  *
+ * The parts are made for navy, and redraw themselves for a stage on a pale
+ * card (see `paper:` in globals.css).
+ *
  * The illustrations are decoration: the card's own words say what they show,
  * so the whole stage is hidden from screen readers.
  */
@@ -23,7 +26,8 @@ export const wait = (seconds: number) => ({ animationDelay: `${seconds}s` });
 export const pin = "absolute -translate-x-1/2 -translate-y-1/2";
 /** A bar standing in for a line of text. */
 export const line = "h-1.5 rounded-full";
-export const glow = "[filter:drop-shadow(0_0_calc(var(--u)*3)_var(--color-sky))]";
+export const glow =
+  "[filter:drop-shadow(0_0_calc(var(--u)*3)_var(--color-sky))] paper:[filter:drop-shadow(0_0_calc(var(--u)*3)_color-mix(in_srgb,var(--color-blue)_45%,transparent))]";
 
 /**
  * The stage and the backdrop behind it. It is made for navy; `light` is for a
@@ -40,7 +44,11 @@ export function Stage({
   children: React.ReactNode;
 }) {
   return (
-    <div aria-hidden className={`art relative flex flex-col justify-center overflow-hidden ${className}`}>
+    <div
+      aria-hidden
+      data-paper={light || undefined}
+      className={`art relative flex flex-col justify-center overflow-hidden ${className}`}
+    >
       <span
         className={`absolute inset-0 opacity-80 transition-opacity duration-500 ease-out group-hover/card:opacity-100 ${
           light ? "art-paper" : "art-backdrop"
@@ -71,7 +79,7 @@ export function Wire({ d, spark }: { d: string; spark?: number }) {
         strokeWidth="1.25"
         strokeLinecap="round"
         strokeDasharray="3 5"
-        className="animate-art-drift stroke-white/30"
+        className="animate-art-drift stroke-white/30 paper:stroke-navy/25"
       />
       {spark !== undefined && (
         <path
@@ -80,7 +88,7 @@ export function Wire({ d, spark }: { d: string; spark?: number }) {
           strokeWidth="2"
           strokeLinecap="round"
           style={wait(spark)}
-          className="art-spark animate-art-spark stroke-sky"
+          className="art-spark animate-art-spark stroke-sky paper:stroke-blue"
         />
       )}
     </>
@@ -117,15 +125,15 @@ export function Tile({
   return (
     <span
       style={{ ...at(x, y), ...(float === undefined ? {} : wait(float)) }}
-      className={`${pin} grid place-items-center rounded-xl ${size} ${lit ? "art-lit" : "art-glass text-sky"} ${
-        float === undefined ? "" : "animate-art-float"
-      }`}
+      className={`${pin} grid place-items-center rounded-xl ${size} ${
+        lit ? "art-lit" : "art-glass text-sky paper:text-blue"
+      } ${float === undefined ? "" : "animate-art-float"}`}
     >
       {children}
       {badge && (
         <span
-          className={`absolute -top-1.5 -right-1.5 grid size-4.5 place-items-center rounded-full text-micro font-semibold text-navy ring-2 ring-navy ${
-            lit ? "bg-white" : "bg-sky"
+          className={`absolute -top-1.5 -right-1.5 grid size-4.5 place-items-center rounded-full text-micro font-semibold ring-2 ring-navy paper:ring-surface ${
+            lit ? "bg-white text-navy paper:bg-navy paper:text-white" : "bg-sky text-navy paper:bg-blue paper:text-white"
           }`}
         >
           {badge}
@@ -149,10 +157,15 @@ export function Chip({
 }) {
   return (
     <span style={at(x, y)} className={`${pin} art-glass flex items-center gap-2 rounded-lg py-2 pr-3 pl-2`}>
-      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-sky/15 text-sky">{icon}</span>
+      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-sky/15 text-sky paper:bg-tint paper:text-blue">
+        {icon}
+      </span>
       <span className="flex flex-col gap-1.5">
         {lines.map((width, i) => (
-          <span key={i} className={`${line} ${i ? "bg-white/15" : "bg-white/30"} ${width}`} />
+          <span
+            key={i}
+            className={`${line} ${i ? "bg-white/15 paper:bg-navy/10" : "bg-white/30 paper:bg-navy/20"} ${width}`}
+          />
         ))}
       </span>
     </span>

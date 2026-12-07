@@ -4,14 +4,14 @@ import { Reveal } from "@/components/motion/Reveal";
 import { CompareViews, type CompareView } from "@/components/sections/compare/CompareViews";
 
 /**
- * The comparison and the pricing, as one section with a switch between the
- * two: how a Polaris ERP compares with the alternatives, and what it is paid
- * for. The homepage opens it on the comparison. The ERP page uses it as its
- * pricing section, so there it opens on the costs.
+ * The pricing and the comparison, as one section with a switch between the
+ * two: what a Polaris ERP is paid for, and how it compares with the
+ * alternatives. It opens on the pricing. The ERP page uses it as its pricing
+ * section.
  */
 export function Compare({
   id = "compare",
-  title = "Custom ERP, off-the-shelf ERP, or Tally and Excel?",
+  title = "Custom ERP, standard ERP, or Tally and Excel?",
   accent = "Custom ERP,",
   body = "How the three compare, and what you pay for each.",
   defaultView,

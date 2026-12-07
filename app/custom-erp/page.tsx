@@ -23,8 +23,8 @@ export default function CustomErpPage() {
     <>
       <PageHero
         label="Custom ERP"
-        title="An ERP designed around how your organisation actually works."
-        accent="how your organisation actually works."
+        title="An ERP designed around how you work."
+        accent="how you work."
         body="We fix the process first, then build only the modules your business runs on."
         primary={{ href: "#contact", label: "Book a free process review" }}
         secondary={{ href: "#build", label: "Build your ERP" }}
@@ -45,7 +45,6 @@ export default function CustomErpPage() {
         title="What it costs, and how it compares."
         accent="how it compares."
         body="A simple pricing structure, set against the alternatives."
-        defaultView="pay"
         more={{ href: "#build", label: "Build your ERP" }}
       />
       <Configurator />

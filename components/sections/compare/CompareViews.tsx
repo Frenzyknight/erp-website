@@ -7,8 +7,8 @@ import { PricingStructure } from "./PricingStructure";
 import { Scorecard } from "./Scorecard";
 
 const views = [
-  { id: "works", label: "How it compares" },
   { id: "pay", label: "What you pay" },
+  { id: "works", label: "How it compares" },
 ] as const;
 export type CompareView = (typeof views)[number]["id"];
 
@@ -21,8 +21,8 @@ const panel =
   "group/view transition-[opacity,translate,visibility] duration-200 ease-out data-[on=false]:invisible data-[on=false]:absolute data-[on=false]:inset-x-0 data-[on=false]:top-0 data-[on=false]:translate-y-2 data-[on=false]:opacity-0 data-[on=true]:delay-150 data-[on=true]:duration-500 data-[on=true]:ease-swift motion-reduce:data-[on=true]:delay-0";
 
 /**
- * The switch and the two views it chooses between: how the three options
- * compare, and what a Polaris ERP is paid for. Only one is on the page at a
+ * The switch and the two views it chooses between: what a Polaris ERP is
+ * paid for, and how the three options compare. Only one is on the page at a
  * time, which is what keeps the section light.
  *
  * Each view draws itself in (its marks, its bars) when it is first scrolled
@@ -30,7 +30,7 @@ const panel =
  * `data-live` on the panel around it, which is only true for the view that
  * is showing, once the section has been seen.
  */
-export function CompareViews({ defaultView = "works" }: { defaultView?: CompareView }) {
+export function CompareViews({ defaultView = "pay" }: { defaultView?: CompareView }) {
   const [view, setView] = useState<CompareView>(defaultView);
   const name = useId();
   const ref = useRef<HTMLDivElement>(null);
@@ -45,7 +45,7 @@ export function CompareViews({ defaultView = "works" }: { defaultView?: CompareV
             <span
               aria-hidden
               className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-sm bg-navy transition-transform duration-500 ease-swift ${
-                view === "pay" ? "translate-x-full" : ""
+                view === "works" ? "translate-x-full" : ""
               }`}
             />
             {views.map((v) => (
@@ -70,11 +70,11 @@ export function CompareViews({ defaultView = "works" }: { defaultView?: CompareV
 
       <Reveal className="mt-6 md:mt-8">
         <div ref={ref} className="relative">
-          <div data-on={view === "works"} data-live={seen && view === "works"} className={panel}>
-            <Scorecard />
-          </div>
           <div data-on={view === "pay"} data-live={seen && view === "pay"} className={panel}>
             <PricingStructure />
+          </div>
+          <div data-on={view === "works"} data-live={seen && view === "works"} className={panel}>
+            <Scorecard />
           </div>
         </div>
       </Reveal>

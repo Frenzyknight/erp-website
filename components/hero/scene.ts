@@ -173,9 +173,11 @@ const hoops = () =>
  * fit. Bars of light share the ring's rim, each handed from one plate to the
  * next. A hub and two fine rings stand inside it, and one more behind.
  */
-const WHEEL = { x: 3.0, y: 1.5, r: 3.5, parts: 8, gap: 0.22, bars: 4, speed: 0.45 };
+const WHEEL = { x: 3.0, y: 1.5, r: 3.5, parts: 8, gap: 0.22, bars: 4, speed: 0.45, size: 0.7 };
 const wheel = () => {
-  const { x, y, r, parts, gap, bars, speed } = WHEEL;
+  const { x, y, parts, gap, bars, speed, size } = WHEEL;
+  // Every radius is the wheel's own times `size`, so the whole wheel is drawn smaller about its centre.
+  const r = WHEEL.r * size;
   const turn = TAU / parts;
   const ring = Array.from({ length: parts }, (_, k) =>
     arc(
@@ -191,10 +193,10 @@ const wheel = () => {
   );
   return [
     ...ring,
-    arc(x, y, 0.1, 2.35, { hw: 0.3, ht: 0.05, light: [0.2, -0.085, 1.4 / (TAU * 2.35), 1 / 2] }),
-    arc(x, y, 0.5, 0.95, { hw: 0.2, ht: 0.33, light: [0.6, 0.12, 1.2 / (TAU * 0.95), 1] }),
-    arc(x, y, 0.2, 1.65, { hw: 0.06, ht: 0.05 }),
-    arc(x, y, -1.5, 5.1, { hw: 0.12, ht: 0.05 }),
+    arc(x, y, 0.1, 2.35 * size, { hw: 0.3, ht: 0.05, light: [0.2, -0.085, 1.4 / (TAU * 2.35 * size), 1 / 2] }),
+    arc(x, y, 0.5, 0.95 * size, { hw: 0.2, ht: 0.33, light: [0.6, 0.12, 1.2 / (TAU * 0.95 * size), 1] }),
+    arc(x, y, 0.2, 1.65 * size, { hw: 0.06, ht: 0.05 }),
+    arc(x, y, -1.5, 5.1 * size, { hw: 0.12, ht: 0.05 }),
   ];
 };
 

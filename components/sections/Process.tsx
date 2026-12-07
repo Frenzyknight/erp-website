@@ -16,9 +16,9 @@ export function Process() {
     <Section tone="surface" labelledBy="process-title">
       <SectionHeader
         id="process-title"
-        label="How we work"
-        title="We map your process before we write any software."
-        accent="before we write any software."
+        label="Our approach"
+        title="We map your process before we develop any software."
+        accent="before we develop any software."
         body="Three steps, in this order, on every project."
         align="center"
       />

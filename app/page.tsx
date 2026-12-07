@@ -20,8 +20,8 @@ export default function HomePage() {
       <Process />
       <Results
         id="benefits-title"
-        title="Less stock tied up, faster approvals, reports without Excel."
-        accent="reports without Excel."
+        title="Less stock tied up, faster approvals, live management reports."
+        accent="live management reports."
       />
       <Compare />
       <Configurator />
