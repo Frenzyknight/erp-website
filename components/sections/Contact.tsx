@@ -40,8 +40,8 @@ function ContactLink({
  * the direct lines on the left; the form on a white card on the right.
  */
 export function Contact({
-  title = "Ready for an ERP that fits the way you work?",
-  accent = "fits the way you work?",
+  title = "Book a free process review.",
+  accent = "process review.",
   body = "Let us understand your business first. Tell us a little about it and we will set up a free process review.",
   defaultInterest,
   formTitle,

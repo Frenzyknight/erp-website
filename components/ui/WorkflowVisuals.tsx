@@ -1,5 +1,5 @@
 import { Check, CheckCheck } from "lucide-react";
-import { StarMark } from "@/components/ui/Logo";
+import { LogoMark } from "@/components/ui/Logo";
 
 /*
  * The small pictures at the top of each "How it works" card on the CRM agent
@@ -114,7 +114,7 @@ export function AgentVisual({ on }: { on: boolean }) {
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-2 border-b border-line bg-white px-3 py-2">
         <span className="grid size-5 place-items-center rounded-full bg-navy text-white">
-          <StarMark className="size-3" />
+          <LogoMark className="size-3" />
         </span>
         <span className="text-micro font-semibold text-ink">Polaris agent</span>
         <span className={`${pill} ${settle} ml-auto bg-tint text-blue-deep ${on ? "" : "scale-90 opacity-0"}`}>Running</span>

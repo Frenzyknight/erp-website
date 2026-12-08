@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { HeroArt } from "@/components/ui/HeroArt";
-import { STAR_PATH } from "@/components/ui/Logo";
+import { MARK_PATHS } from "@/components/ui/Logo";
 import { createHeroScene, type HeroLook } from "@/components/hero/scene";
 import { goLite, isLite } from "@/lib/device";
 import { useReducedMotionSafe } from "@/lib/hooks";
@@ -39,7 +39,7 @@ const CUES = [
   { from: 0.38, to: 0.61, place: "left-1/2 -translate-x-1/2" },
   { from: 0.64, to: 0.85, place: "right-[var(--page-pad)]" },
 ];
-/* The name comes in under the star as it closes, and stays until the hold is let go. */
+/* The name comes in under the mark as it closes, and stays until the hold is let go. */
 const NAME = { from: 0.84, to: 1 };
 const NAME_GAP = 28;
 
@@ -50,10 +50,10 @@ const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
  * look, with the headline and actions (the children) laid over it. Pressing
  * and holding anywhere on the picture plays a film: the page's text and the
  * navigation step aside, the camera travels through the ribbons while the
- * words appear one at a time, and the ribbons end as the Polaris star with
+ * words appear one at a time, and the ribbons end as the Polaris mark with
  * the name under it. Letting go does not run the film backwards: the ribbons
  * and the camera go straight from wherever they are to the picture at rest.
- * An outline of the star follows the pointer to say so, and traces itself
+ * An outline of the mark follows the pointer to say so, and traces itself
  * over as the film runs.
  *
  * The picture is fitted to the device before it is first shown: it is timed,
@@ -96,7 +96,7 @@ export function HeroFilm({
 
     const root = document.documentElement;
     const ring = section.querySelector<HTMLElement>("[data-ring]");
-    const arc = section.querySelector<SVGPathElement>("[data-arc]");
+    const arcs = section.querySelectorAll<SVGPathElement>("[data-arc]");
     const name = section.querySelector<HTMLElement>("[data-name]");
     // Each letter comes and goes at its own moment, in a scattered order that is the same on every visit.
     // The name's letters come the same way, and do not go.
@@ -274,7 +274,7 @@ export function HeroFilm({
 
       // The ring rests in the open part of the picture, and goes to the pointer whenever a mouse is over it.
       // Where the text leaves it nowhere to rest, it shows only while the film plays and the text is out of the way.
-      if (ring && arc) {
+      if (ring && arcs.length) {
         const toX = follow ? pointer.x : width / 2;
         const toY = follow ? pointer.y : restY;
         const glide = ringPlaced ? 1 - Math.exp(-dt * 14) : 1;
@@ -284,12 +284,13 @@ export function HeroFilm({
         ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0)`;
         const crowded = !follow && !roomy && !playing;
         ring.style.opacity = (follow && pointer.onLink && !held) || kept > 0.93 || crowded ? "0" : "1";
-        arc.style.strokeDashoffset = (1 - kept).toFixed(4);
+        const offset = (1 - kept).toFixed(4);
+        for (const arc of arcs) arc.style.strokeDashoffset = offset;
       }
 
-      // The name stands under the star wherever the camera puts it.
+      // The name stands under the mark wherever the camera puts it.
       if (name && film > NAME.from && scene) {
-        name.style.transform = `translate3d(-50%, ${(scene.starFoot() * height + NAME_GAP).toFixed(1)}px, 0)`;
+        name.style.transform = `translate3d(-50%, ${(scene.markFoot() * height + NAME_GAP).toFixed(1)}px, 0)`;
       }
 
       for (const letter of letters) {
@@ -474,23 +475,28 @@ export function HeroFilm({
         aria-hidden
         className="pointer-events-none absolute top-0 left-0 opacity-0 transition-opacity duration-300 ease-out group-data-[film=off]/hero:hidden motion-reduce:hidden"
       >
-        {/* Strokes are in the star's own units: 0.34 is one pixel at this size. */}
+        {/* Strokes are in the mark's own units: 0.34 is one pixel at this size. Each piece traces itself at once. */}
         <svg
-          viewBox="1 1 30 30"
+          viewBox="-15 -15 30 30"
           fill="none"
           stroke="white"
           strokeLinejoin="round"
           className="absolute -top-11 -left-11 size-22 overflow-visible transition-transform duration-500 ease-swift group-data-held/hero:scale-90"
         >
-          <path d={STAR_PATH} strokeWidth="0.34" strokeOpacity="0.35" />
-          <path
-            data-arc
-            d={STAR_PATH}
-            strokeWidth="0.51"
-            pathLength="1"
-            strokeDasharray="1"
-            strokeDashoffset="1"
-          />
+          {MARK_PATHS.map((d) => (
+            <path key={d} d={d} strokeWidth="0.34" strokeOpacity="0.35" />
+          ))}
+          {MARK_PATHS.map((d) => (
+            <path
+              key={d}
+              data-arc
+              d={d}
+              strokeWidth="0.51"
+              pathLength="1"
+              strokeDasharray="1"
+              strokeDashoffset="1"
+            />
+          ))}
         </svg>
         <p className="absolute top-15 left-0 text-sub font-medium -translate-x-1/2 whitespace-nowrap text-white transition-opacity duration-300 ease-out in-data-hero-film:opacity-0">
           <span className="pointer-coarse:hidden">Click and hold</span>

@@ -12,6 +12,7 @@ export const whatsappLink = (text?: string) =>
 export const navLinks = [
   { href: "/custom-erp", label: "Custom ERP" },
   { href: "/crm-agent", label: "CRM Agent" },
+  { href: "/custom-erp#pricing", label: "Pricing" },
   { href: "/#consulting", label: "Consulting" },
 ];
 
@@ -196,10 +197,10 @@ export const comparison = {
     packaged: { name: "Typical standard ERP", short: "Standard ERP" },
     rows: [
       {
-        label: "Per-user fees",
-        polaris: "None",
-        packaged: "Charged per user, every month",
-        short: ["None", "Every month"],
+        label: "Development",
+        polaris: "Custom, built around your process",
+        packaged: "Standard, same for everyone",
+        short: ["Custom", "Standard"],
       },
       {
         label: "Implementation charges",
@@ -208,17 +209,18 @@ export const comparison = {
         short: ["None", "Extra"],
       },
       {
-        label: "Development",
-        polaris: "Custom, built around your process",
-        packaged: "Standard, same for everyone",
-        short: ["Custom", "Standard"],
-      },
-      {
         label: "Features you pay for",
         polaris: "Only what you use",
         packaged: "Full standard package, used or not",
         short: ["Only what you use", "Full package"],
       },
+      {
+        label: "Per-user fees",
+        polaris: "None",
+        packaged: "Charged per user, every month",
+        short: ["None", "Every month"],
+      },
+      
       { label: "Annual maintenance (AMC)", polaris: "Yes", packaged: "Yes", short: ["Yes", "Yes"] },
       {
         label: "Cloud hosting",
@@ -235,6 +237,8 @@ export const comparison = {
  * Polaris result, so it is always shown with where it comes from. The PwC
  * figures are from its case study of Ramkrishna Forgings; the planning figure
  * is from a survey of NetSuite's distribution customers, published by NetSuite.
+ * The purchasing figure is SAP's 2019 case study of Deloitte LLP. The amount
+ * is stated there, not in Deloitte's own one-page summary of the project.
  */
 const pwcCaseStudy = {
   source: "PwC case study",
@@ -245,7 +249,12 @@ export const erpBenefits = [
   {
     title: "Lower costs",
     body: "Less rework, tighter stock and controlled purchasing.",
-    stat: { value: "25%", label: "lower infrastructure maintenance cost", ...pwcCaseStudy },
+    stat: {
+      value: "£10M+",
+      label: "annual UK procurement savings",
+      source: "SAP case study",
+      href: "https://cdn.featuredcustomers.com/CustomerCaseStudy.document/Deloitte_BTS.pdf",
+    },
   },
   {
     title: "Faster operations",
@@ -282,7 +291,7 @@ export const erpCosts: { title: string; note?: string; body: string }[] = [
   },
   {
     title: "Annual maintenance (AMC)",
-    note: "10% of cost",
+    note: "~10% of the cost",
     body: "Once you\u2019re live, a yearly maintenance contract covers support, fixes and upkeep, so the system keeps working as your business does.",
   },
   {

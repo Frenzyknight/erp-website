@@ -1,5 +1,5 @@
 import { Blocks, ChartColumn, Check, ChevronRight, FileText, Package, UserRound } from "lucide-react";
-import { StarMark } from "@/components/ui/Logo";
+import { LogoMark } from "@/components/ui/Logo";
 import { ModuleIcon } from "@/components/ui/ModuleIcon";
 import type { ModuleId } from "@/lib/content";
 
@@ -106,7 +106,7 @@ export function CostScene() {
       <div className="grid h-full grid-cols-[repeat(5,auto)] place-content-center items-center justify-items-center gap-3">
         <Head icon={<FileText className="size-3.5" />}>Purchase request</Head>
         <span />
-        <Head strong icon={<StarMark className="size-3.5" />}>
+        <Head strong icon={<LogoMark className="size-3.5" />}>
           Your ERP
         </Head>
         <span />
@@ -132,7 +132,7 @@ export function CostScene() {
         <Arrow turn={1.1} />
 
         <div className="art-dark flex h-48 w-34 flex-col rounded-xl p-3">
-          {/* The star sits in a halo, and a ring spreads from it as it turns. */}
+          {/* The mark sits in a halo, and a ring spreads from it as it turns. */}
           <div className="grid flex-1 place-items-center pb-3">
             <span className="relative grid size-14 place-items-center rounded-full bg-white/8 shadow-[0_0_calc(var(--u)*24)_color-mix(in_srgb,var(--color-sky)_30%,transparent)] ring-1 ring-white/15">
               <span
@@ -140,7 +140,7 @@ export function CostScene() {
                 className="absolute inset-0 animate-scene-ripple rounded-full border border-sky opacity-0 [--ripple:1.4]"
               />
               <span style={at(2)} className="block animate-scene-turn">
-                <StarMark className="size-8 text-white" />
+                <LogoMark className="size-8 text-white" />
               </span>
             </span>
           </div>

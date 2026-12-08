@@ -1,5 +1,5 @@
 import { CheckCheck } from "lucide-react";
-import { StarMark } from "@/components/ui/Logo";
+import { LogoMark } from "@/components/ui/Logo";
 
 /*
  * Small, static pictures of the two products, for the heroes. They echo
@@ -101,7 +101,7 @@ export function ChatGlance({ className = "" }: { className?: string }) {
       <div className="overflow-hidden rounded-xl bg-surface">
         <div className="flex items-center gap-2 bg-navy px-3 pb-2.5 pt-2 text-white">
           <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white">
-            <StarMark className="size-3.5 text-blue" />
+            <LogoMark className="size-3.5 text-blue" />
           </span>
           <div className="min-w-0">
             <p className="truncate text-sub font-semibold">Sharma Jewellers</p>

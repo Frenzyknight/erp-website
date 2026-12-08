@@ -1,15 +1,17 @@
 /*
  * The picture behind a page's headline, drawn with WebGL.
  *
- * Twelve ribbons take three arrangements in turn. At rest they stand in the
- * page's own picture (its "look"), some with bars of light running along
- * them. As the film plays they unroll into straight strips, and then bend
- * again into the four sides of the Polaris star, three layers deep.
+ * Twelve ribbons stand at rest in the page's own picture (its "look"), some
+ * with bars of light running along them. As the film plays they go one at a
+ * time until one is left. That one wraps itself round into the ring of the
+ * Polaris mark, and the others come back to draw the compass needle that
+ * runs through it, two layers deep.
  *
- * The home page plays its own film. The hoops are reeled in one at a time,
- * front to back, as the camera sweeps across them, until one is left. That
- * one wraps itself round the outline of the star, and the star's inner
- * layers draw themselves in inside it.
+ * On the home page the hoops are reeled in, front to back, as the camera
+ * sweeps across them. On the other pages the ribbons first unroll into
+ * straight strips, side by side like the lanes of a road. The camera travels
+ * along the road as the lanes fall away from the outside in, one from the
+ * left and then one from the right, and follows the lane that is left.
  *
  * Every arrangement lies flat in a plane facing +z, so a ribbon is described
  * by the heading of its centre line at each point along its length. Blending
@@ -29,13 +31,13 @@ export type HeroLook = "hoops" | "wheel" | "loop";
 export type HeroScene = {
   resize(width: number, height: number, dpr: number): void;
   /**
-   * `time` in seconds; `film` from 0 (the look at rest) to 1 (the star); `sway` is the pointer, -1 to 1 on each axis.
+   * `time` in seconds; `film` from 0 (the look at rest) to 1 (the mark); `sway` is the pointer, -1 to 1 on each axis.
    * `home` from 0 to 1 takes the picture from wherever the film has left it straight back to the look at rest,
    * without passing through the rest of the film on the way.
    */
   render(time: number, film: number, swayX: number, swayY: number, home?: number): void;
-  /** Where the star's lowest point falls in the last picture drawn, as a fraction of the height from the top. */
-  starFoot(): number;
+  /** Where the mark's lowest point falls in the last picture drawn, as a fraction of the height from the top. */
+  markFoot(): number;
   /** Milliseconds the picture at rest takes to draw at its present size, found by drawing it a few times and waiting for each to finish. */
   cost(): Promise<number>;
   /** Thins out the bloom, for a device that turns out to be slow. */
@@ -65,7 +67,7 @@ const FAR_FROM_EDGE = 99;
  * half its thickness. `light` gives it bars of light: where the first one
  * starts and how far it travels a second, then half its length and the
  * distance to the next one, all measured in lengths of the ribbon. A `ghost`
- * has no width at rest, so the look can show fewer ribbons than the star
+ * has no width at rest, so the look can show fewer ribbons than the mark
  * needs: it grows out of nothing as it unrolls, to the strip `hw` and `ht` give.
  */
 type Shape = {
@@ -89,7 +91,7 @@ function arc(x: number, y: number, z: number, r: number, band: Band, sweep = TAU
 
 /*
  * Any closed curve in the plane, given as a point for each `t` from 0 to 1.
- * It is walked at even steps of length, like the side of the star below.
+ * It is walked at even steps of length, so a ribbon keeps an even speed along it.
  * `lift` gives how far forward the ribbon stands at each `t`.
  */
 function trace(point: (t: number) => [number, number], z: number, lift: (t: number) => number, band: Band): Shape {
@@ -271,22 +273,29 @@ const loop = () => {
  * The camera's path through the film: how far along the film, then the
  * angle it has swung round from straight in front, its height as an angle,
  * its distance, the point it looks at, its roll, and its field of view.
- * Every look opens on its own shot and then joins the same path. It ends
- * looking below the star, so the star stands high with room under it for the name.
+ * Every look opens on its own shot and then joins its film's path. Both end
+ * looking below the mark, so the mark stands high with room under it for the name.
+ *
+ * This is the path along the road. The camera swings round to look down the
+ * strips as they unroll, travels along them above the middle lane while the
+ * others fall away, then swings back out in front of the last one as it
+ * wraps the ring, and draws back.
  */
-const CAMERA = [
+const ROAD = [
   [0.0, 58, 3, 12.0, 1.0, 1.4, 0.0, 0, 34],
-  [0.22, 66, 8, 9.5, 1.5, 1.2, 0.5, -8, 36],
-  [0.45, 74, 22, 7.5, 3.0, 0.2, 0.6, -28, 40],
-  [0.62, 52, 26, 9.0, 2.0, 0.6, 0.6, -16, 38],
-  [0.8, 24, 8, 11.0, 1.0, 1.1, 0.6, -4, 34],
+  [0.15, 62, 10, 12.0, 1.0, 1.1, 0.4, -4, 36],
+  [0.29, 89, 28, 12.5, 1.0, 0.3, 0.6, -2, 40],
+  [0.5, 90, 19, 9.0, 4.0, 0.4, 0.6, 0, 42],
+  [0.62, 84, 14, 8.0, 5.0, 0.6, 0.6, -2, 42],
+  [0.74, 46, 12, 9.5, 2.2, 0.95, 0.6, -6, 38],
+  [0.87, 20, 5, 11.0, 1.0, 1.05, 0.6, -2, 34],
   [1.0, 10, -3, 11.5, 1.0, 0.75, 0.6, 0, 32],
 ];
 
 /*
  * The camera's path through the home page's film, given as above. It sweeps
  * low across the front of the hoops as they go, banking as it turns, then
- * swings up and round the last one as it wraps the star, and draws back.
+ * swings up and round the last one as it wraps the ring, and draws back.
  */
 const FLIGHT = [
   [0.0, 58, 3, 12.0, 1.0, 1.4, 0.0, 0, 34],
@@ -306,160 +315,211 @@ const FLIGHT = [
  *
  * A look with a `trail` plays the home page's film instead of unrolling into
  * strips. It lists the look's ribbons in the parts they play: first the hoop
- * that wraps the star, then three that go and never come back, then the ones
- * that come back as the star's inner layers, in the order they are drawn.
+ * that wraps the ring, then three that go and never come back, then the ones
+ * that come back as the needle's layers, in the order they are drawn.
+ * The other looks are cast the same way from the lanes their strips lie in.
  */
 const LOOKS: Record<
   HeroLook,
   { shapes: () => Shape[]; shot: number[]; glow: [number, number]; fit: number; trail?: number[] }
 > = {
-  hoops: { shapes: hoops, shot: CAMERA[0], glow: [0.68, 0.5], fit: 0.55, trail: [1, 3, 7, 0, 8, 2, 4, 5, 6, 9, 10, 11] },
+  hoops: { shapes: hoops, shot: FLIGHT[0], glow: [0.68, 0.5], fit: 0.55, trail: [1, 3, 7, 0, 8, 2, 4, 5, 6, 9, 10, 11] },
   wheel: { shapes: wheel, shot: [0.0, 32, 6, 14.5, 0.3, 1.25, 0.0, 0, 34], glow: [0.66, 0.55], fit: 1 },
   loop: { shapes: loop, shot: [0.0, 28, 10, 15.0, 1.0, 1.0, 0.0, 0, 34], glow: [0.62, 0.55], fit: 1.15 },
 };
 
-/* The strips run along x, side by side like the lanes of a road, in the same order front to back as the ribbons at rest. */
+/*
+ * The parts the ribbons play in the film along the road, found from the
+ * lanes their strips lie in: the ribbons are stacked in the same order as
+ * strips as they are at rest, back to front, which from where the camera
+ * travels is left to right. The lanes fall away from the outside in, one
+ * from the left and then one from the right, so the one left is in the
+ * middle of the road. `parts` lists the ribbons as a look's `trail` does:
+ * the first eight to fall come back as the needle's layers, in that
+ * order, and the last three never do. `falls` is each part's turn to fall,
+ * and `side` the side of the road it falls to.
+ */
+function castRoad(shapes: Shape[]) {
+  const lanes = shapes.map((_, i) => i).sort((a, b) => shapes[a].middle[2] - shapes[b].middle[2]);
+  const turns: number[] = [];
+  let left = 0;
+  let right = lanes.length - 1;
+  while (left < right) {
+    turns.push(lanes[left++]);
+    if (left < right) turns.push(lanes[right--]);
+  }
+  const lead = lanes[left];
+  const layers = RIBBONS - SIDES;
+  const parts = [lead, ...turns.slice(layers), ...turns.slice(0, layers)];
+  const falls = parts.map((k) => turns.indexOf(k));
+  const side = parts.map((k) => (lanes.indexOf(k) < left ? -1 : 1));
+  return { lanes, lead, parts, falls, side };
+}
+
+/*
+ * The strips run along x, side by side like the lanes of a road, in the
+ * order `lanes` gives. The `lead` is the lane the film follows to the mark,
+ * so it is broad enough to follow, and the road is centred on it.
+ */
 const STRIP_LENGTH = 46;
 const STRIP_GAP = 0.2;
-function layStrips(shapes: Shape[]) {
-  const order = shapes.map((_, i) => i).sort((a, b) => shapes[a].middle[2] - shapes[b].middle[2]);
+const LEAD_WIDTH = 0.22;
+function layStrips(shapes: Shape[], lanes: number[], lead: number) {
   // A strip is as wide as its ribbon is at rest, measured whichever way the ribbon is broader, and never thick.
-  const lanes = shapes.map((s) => ({
+  const strips = shapes.map((s, i) => ({
     x: 0,
     y: 0,
     z: 0,
-    hw: Math.max(0.09, Math.max(s.hw, s.ht) * 0.8),
+    hw: Math.max(i === lead ? LEAD_WIDTH : 0.09, Math.max(s.hw, s.ht) * 0.8),
     ht: Math.min(s.ht, s.hw, 0.09),
   }));
   let z = 0;
-  order.forEach((i, rank) => {
-    const lane = lanes[i];
-    lane.z = z + lane.hw;
-    z += lane.hw * 2 + STRIP_GAP;
-    lane.x = 3 + ((rank * 5) % 4) - 1.5;
-    lane.y = 0.3 + (((rank * 7) % 5) - 2) * 0.16;
+  lanes.forEach((i, rank) => {
+    const strip = strips[i];
+    strip.z = z + strip.hw;
+    z += strip.hw * 2 + STRIP_GAP;
+    strip.x = 3 + ((rank * 5) % 4) - 1.5;
+    strip.y = 0.3 + (((rank * 7) % 5) - 2) * 0.16;
   });
-  for (const lane of lanes) lane.z -= z / 2 - 0.6;
-  return lanes;
+  const centre = strips[lead].z - 0.6;
+  for (const strip of strips) strip.z -= centre;
+  return strips;
 }
 type Strip = ReturnType<typeof layStrips>[number];
 
-/* The star: where it stands, the distance from its centre to a point, and how its three layers are cut and stepped. */
-const STAR = { x: 1.0, y: 1.4, z: 0.6, size: 2.1, band: 0.125, gap: 0.03, back: 0.3, front: 0.12, step: 0.2 };
+/*
+ * The mark: a compass needle running corner to corner through a ring, which
+ * breaks to let it through. `x`, `y` and `z` place its centre and `size` is
+ * the outer radius of the ring; the rest is measured in those radii.
+ * `inner` is the ring's inner edge. The needle runs from lower left to upper
+ * right: `tip` is how far it reaches along that line and `side` how far
+ * across it, and the ring keeps `clear` of it all round. The ring stands at
+ * the back. The needle is cut in two layers, the outer one `band` wide with
+ * `gap` before the inner, and each stands `step` further forward than the
+ * one behind it.
+ */
+const MARK = {
+  x: 1.0,
+  y: 1.4,
+  z: 0.6,
+  size: 1.9,
+  inner: 0.722,
+  tip: 1.033,
+  side: 0.314,
+  clear: 0.075,
+  band: 0.13,
+  gap: 0.02,
+  back: 0.3,
+  front: 0.12,
+  step: 0.2,
+};
+
+/* The needle's corners, clockwise from its upper right tip, in the ring's radii. */
+const NEEDLE = [
+  [MARK.tip, MARK.tip],
+  [MARK.side, -MARK.side],
+  [-MARK.tip, -MARK.tip],
+  [-MARK.side, MARK.side],
+].map(([x, y]) => [x * Math.SQRT1_2, y * Math.SQRT1_2]);
 
 /*
- * One side of the star in the logo, from the top point to the right-hand
- * one, in a unit square. For each cross-section along it: the heading of the
- * curve, and how much room there is behind it before the star's own axes,
- * which is where a layer has to stop so the sides meet without overlapping.
+ * Side `s` of the needle, counted clockwise from the one that runs down from
+ * its upper right tip, about the mark's centre. It is straight, so its
+ * heading is the same all along it. For each cross-section: how much room
+ * there is behind it before the lines from the centre out to the side's two
+ * ends, which is where a layer has to stop so the sides meet without overlapping.
  */
-function measureStarSide() {
-  const P = [0, 1, 0.0643, 0.4786, 0.4786, 0.0643, 1, 0];
-  const at = (t: number) => {
-    const s = 1 - t;
-    const a = s * s * s;
-    const b = 3 * s * s * t;
-    const c = 3 * s * t * t;
-    const d = t * t * t;
-    return [a * P[0] + b * P[2] + c * P[4] + d * P[6], a * P[1] + b * P[3] + c * P[5] + d * P[7]];
+function measureNeedleSide(s: number) {
+  const [ax, ay] = NEEDLE[s];
+  const [bx, by] = NEEDLE[(s + 1) % SIDES];
+  const length = Math.hypot(bx - ax, by - ay);
+  const tx = (bx - ax) / length;
+  const ty = (by - ay) / length;
+  // The sides run clockwise, so in is to the right of the way each one runs.
+  const inX = ty;
+  const inY = -tx;
+  // How far in from (x, y) the line from the centre through (dx, dy) lies, or never if it lies the other way.
+  const behind = (x: number, y: number, dx: number, dy: number) => {
+    const t = (dy * x - dx * y) / (dx * inY - dy * inX);
+    return t >= 0 ? t : Infinity;
   };
-  const slope = (t: number) => {
-    const s = 1 - t;
-    const a = 3 * s * s;
-    const b = 6 * s * t;
-    const c = 3 * t * t;
-    return [
-      a * (P[2] - P[0]) + b * (P[4] - P[2]) + c * (P[6] - P[4]),
-      a * (P[3] - P[1]) + b * (P[5] - P[3]) + c * (P[7] - P[5]),
-    ];
-  };
-
-  // The curve is walked at even steps of length, not of its parameter, so a ribbon keeps an even speed along it.
-  const FINE = 2048;
-  const travelled = new Float64Array(FINE + 1);
-  let previous = at(0);
-  for (let k = 1; k <= FINE; k++) {
-    const p = at(k / FINE);
-    travelled[k] = travelled[k - 1] + Math.hypot(p[0] - previous[0], p[1] - previous[1]);
-    previous = p;
-  }
-  const length = travelled[FINE];
-
-  const heading = new Float32Array(RINGS);
+  const heading = new Float32Array(RINGS).fill(Math.atan2(ty, tx));
   const room = new Float32Array(RINGS);
-  const pointX = new Float32Array(RINGS);
-  const pointY = new Float32Array(RINGS);
-  let k = 0;
   for (let n = 0; n < RINGS; n++) {
-    const target = (n / SEGMENTS) * length;
-    while (k < FINE - 1 && travelled[k + 1] < target) k++;
-    const t = Math.min(1, (k + (target - travelled[k]) / (travelled[k + 1] - travelled[k])) / FINE);
-    const [dx, dy] = slope(t);
-    const [x, y] = at(t);
-    pointX[n] = x;
-    pointY[n] = y;
-    heading[n] = Math.atan2(dy, dx);
-    const outX = -Math.sin(heading[n]);
-    const outY = Math.cos(heading[n]);
-    room[n] = Math.max(0, Math.min(outX > 1e-4 ? x / outX : Infinity, outY > 1e-4 ? y / outY : Infinity));
+    const x = ax + (bx - ax) * (n / SEGMENTS);
+    const y = ay + (by - ay) * (n / SEGMENTS);
+    room[n] = Math.max(0, Math.min(behind(x, y, ax, ay), behind(x, y, bx, by)));
   }
-  return { heading, room, length, middle: at(0.5), pointX, pointY };
+  return { heading, room, length, middle: [(ax + bx) / 2, (ay + by) / 2] };
 }
 
 /*
- * The whole outline of the star as one ribbon, for the home page's film,
- * where the last hoop wraps right round it. It starts and ends halfway along
- * the lower left side, so its middle is halfway along the upper right one,
- * and each side gets a quarter of the cross-sections. It is the star's
- * outer layer, and like that layer it narrows to nothing at each point,
- * where the outline turns back on itself. Walking its headings cannot turn
- * that sharp a corner, so `fixX` and `fixY` are what the walk gets wrong, to
- * be added back as the ribbon arrives.
+ * The ring as one ribbon, for the last ribbon to wrap. It runs clockwise
+ * along the ring's outer edge, from the break at the lower left round to the
+ * same break, so its middle is in the break at the upper right. From that
+ * edge it reaches in to the ring's inner edge, or to the gap round the
+ * needle where that comes first, and through the breaks it has no width.
+ *
+ * The cross-sections are spread so one falls on every corner where the ring
+ * is cut, which keeps the cuts straight and their corners sharp. Each corner
+ * on the outer edge has two, a step of no length apart: one ends the ring at
+ * its full depth and the other has none, so the ribbon is gone through the
+ * break. `steps` is the distance from each cross-section to the next, and
+ * `depth` the half depth at each.
  */
-function measureStarOutline() {
-  const side = measureStarSide();
-  const perSide = SEGMENTS / SIDES;
+function measureRim() {
+  const { x, y, size, inner, tip, side, clear, front, back } = MARK;
+  // The needle grown by the gap round it is the same shape a little larger, since every side of it touches one circle.
+  const touch = (tip * side) / Math.hypot(tip, side);
+  const a = touch / (tip * (touch + clear));
+  const b = touch / (side * (touch + clear));
+  // How far out the cut reaches, `off` round the ring from the needle's line.
+  const cut = (off: number) => 1 / (a * Math.cos(off) + b * Math.sin(off));
+  // Where the cut meets the ring's edge at radius `r`, as an angle round the ring from the needle's line.
+  const corner = (r: number) => Math.atan2(b, a) - Math.acos(1 / (r * Math.hypot(a, b)));
+  const outerCorner = corner(1);
+  const innerCorner = corner(inner);
+
+  // Half the ring, from one break to the other, in stretches that each end on a corner: half the break,
+  // the step of no length, the cut, the ring, the cut, the step of no length, and half the next break.
+  const stretches = [outerCorner, 0, innerCorner - outerCorner, Math.PI - 2 * innerCorner, innerCorner - outerCorner, 0, outerCorner];
+  const solid = [false, true, true, true, true, false, false];
+  const half = SEGMENTS / 2;
+  const counts = stretches.map((s) => (s ? Math.max(1, Math.round((s / Math.PI) * (half - 2))) : 1));
+  counts[3] += half - counts.reduce((sum, c) => sum + c, 0);
+
   const heading = new Float32Array(RINGS);
-  const inner = new Float32Array(RINGS);
-  const spare = new Float32Array(RINGS);
-  const exactX = new Float32Array(RINGS);
-  const exactY = new Float32Array(RINGS);
-  for (let n = 0; n < RINGS; n++) {
-    // Counted in sides from the start of the upper right one, which is side 0.
-    const along = n / perSide - SIDES / 2 + 0.5;
-    const s = Math.floor(along);
-    const j = Math.round((along - s) * SEGMENTS);
-    // Each side is the one before turned a quarter clockwise. At a point, the heading is halfway between the two sides'.
-    heading[n] = side.heading[j] - (s * Math.PI) / 2;
-    if (j === 0) heading[n] = (heading[n] + side.heading[SEGMENTS] - ((s - 1) * Math.PI) / 2) / 2;
-    inner[n] = Math.min(STAR.band, side.room[j]) * STAR.size;
-    spare[n] = side.room[j];
-    let x = side.pointX[j];
-    let y = side.pointY[j];
-    for (let q = 0; q < ((s % SIDES) + SIDES) % SIDES; q++) [x, y] = [y, -x];
-    exactX[n] = STAR.x + x * STAR.size;
-    exactY[n] = STAR.y + y * STAR.size;
-  }
-  const length = side.length * STAR.size * SIDES;
-  const fixX = new Float32Array(RINGS);
-  const fixY = new Float32Array(RINGS);
-  fixX[SEGMENTS / 2] = exactX[SEGMENTS / 2];
-  fixY[SEGMENTS / 2] = exactY[SEGMENTS / 2];
-  walk(heading, length / SEGMENTS, fixX, fixY);
-  for (let n = 0; n < RINGS; n++) {
-    fixX[n] = exactX[n] - fixX[n];
-    fixY[n] = exactY[n] - fixY[n];
+  const inward = new Float32Array(RINGS);
+  const depth = new Float32Array(RINGS);
+  const steps = new Float32Array(SEGMENTS);
+  let n = 0;
+  let turned = 0;
+  // `turn` is how far round from the start, clockwise.
+  const place = (turn: number, full: boolean) => {
+    const off = Math.min(turn % Math.PI, Math.PI - (turn % Math.PI));
+    heading[n] = Math.PI * 0.75 - turn;
+    inward[n] = (1 - Math.min(1, Math.max(inner, cut(off)))) * size;
+    depth[n] = full ? (front + back) / 2 : 0;
+  };
+  place(0, false);
+  for (let h = 0; h < 2; h++) {
+    stretches.forEach((stretch, k) => {
+      for (let c = 1; c <= counts[k]; c++) {
+        // A step of no length is kept just above nothing, since steps are blended by their logs.
+        steps[n] = Math.max(1e-6, 2 * size * Math.sin(stretch / counts[k] / 2));
+        n++;
+        place(turned + (stretch * c) / counts[k], solid[k]);
+      }
+      turned += stretch;
+    });
   }
   return {
     heading,
-    inner,
-    spare,
-    length,
-    middle: [exactX[SEGMENTS / 2], exactY[SEGMENTS / 2]] as const,
-    z: STAR.z + (STAR.front - STAR.back) / 2,
-    halfDepth: (STAR.front + STAR.back) / 2,
-    fixX,
-    fixY,
+    inward,
+    depth,
+    steps,
+    middle: [x + size * Math.SQRT1_2, y + size * Math.SQRT1_2] as const,
+    z: MARK.z + (front - back) / 2,
   };
 }
 
@@ -495,60 +555,60 @@ function sample(values: ArrayLike<number>, f: number) {
 type Ribbon = {
   rest: Shape;
   strip: Strip;
-  starMiddle: [number, number, number];
+  needleMiddle: [number, number, number];
   /* Natural logs, so a ribbon's length changes by even proportions as it moves between shapes. */
   logLength: [number, number, number];
-  starHeading: Float32Array;
-  starOuter: Float32Array;
-  starInner: Float32Array;
-  /* How much room each cross-section of the star has to spare (none or less where the layer has run out), and the layer's half depth. */
-  starSpare: Float32Array;
-  starHalfDepth: number;
-  /* Two different delays, so the ribbons leave each arrangement one after another. */
-  delay: [number, number];
+  needleHeading: Float32Array;
+  needleOuter: Float32Array;
+  needleInner: Float32Array;
+  /* How much room each cross-section of the needle has to spare (none or less where the layer has run out), and the layer's half depth. */
+  needleSpare: Float32Array;
+  needleHalfDepth: number;
+  /* Its own delay, so the ribbons unroll one after another. */
+  delay: number;
 };
 
-function describeRibbons(shapes: Shape[]): Ribbon[] {
-  const side = measureStarSide();
-  const strips = layStrips(shapes);
+/*
+ * A ribbon's place in `shapes` is the part it plays in the mark. `ids` gives
+ * each its place in the look instead, which sets the order they unroll in.
+ * The first four are never part of the needle, since one wraps the ring and
+ * the others never come back, so the needle's layers start with the fifth.
+ */
+function describeRibbons(shapes: Shape[], strips: Strip[], ids: number[]): Ribbon[] {
+  const sides = Array.from({ length: SIDES }, (_, s) => measureNeedleSide(s));
   return shapes.map((rest, i) => {
     const strip = strips[i];
-    const turn = i % SIDES;
-    const layer = Math.floor(i / SIDES);
-    const last = layer === LAYERS - 1;
-    const offset = layer * (STAR.band + STAR.gap);
-    const front = STAR.front + layer * STAR.step;
+    const side = sides[i % SIDES];
+    const layer = Math.max(0, Math.floor(i / SIDES) - 1);
+    const last = layer === LAYERS - 2;
+    const offset = layer * (MARK.band + MARK.gap);
+    const front = MARK.front + (layer + 1) * MARK.step;
 
-    // Each side is the first one turned a quarter clockwise. The headings are kept near zero, so a strip takes the short way round.
-    const starHeading = new Float32Array(RINGS);
-    const starOuter = new Float32Array(RINGS);
-    const starInner = new Float32Array(RINGS);
-    const starSpare = new Float32Array(RINGS);
+    const needleOuter = new Float32Array(RINGS);
+    const needleInner = new Float32Array(RINGS);
+    const needleSpare = new Float32Array(RINGS);
     for (let n = 0; n < RINGS; n++) {
-      starHeading[n] = side.heading[n] - (turn * Math.PI) / 2 + (turn >= 2 ? TAU : 0);
       const room = side.room[n];
       const fits = room > offset + 1e-3;
-      // The innermost layer runs all the way in, so the star has no hole at its centre.
-      const inner = !fits ? offset : last ? room : Math.min(offset + STAR.band, room);
-      starOuter[n] = -offset * STAR.size;
-      starInner[n] = inner * STAR.size;
-      starSpare[n] = room - offset;
+      // The innermost layer runs all the way in, so the needle has no hole at its centre.
+      const inner = !fits ? offset : last ? room : Math.min(offset + MARK.band, room);
+      needleOuter[n] = -offset * MARK.size;
+      needleInner[n] = inner * MARK.size;
+      needleSpare[n] = room - offset;
     }
 
-    let [mx, my] = side.middle;
-    for (let q = 0; q < turn; q++) [mx, my] = [my, -mx];
-
+    const [mx, my] = side.middle;
     return {
       rest,
       strip,
-      starMiddle: [STAR.x + mx * STAR.size, STAR.y + my * STAR.size, STAR.z + (front - STAR.back) / 2],
-      logLength: [Math.log(rest.length), Math.log(STRIP_LENGTH), Math.log(side.length * STAR.size)],
-      starHeading,
-      starOuter,
-      starInner,
-      starSpare,
-      starHalfDepth: (front + STAR.back) / 2,
-      delay: [((i * 7) % RIBBONS) / RIBBONS, ((i * 5 + 3) % RIBBONS) / RIBBONS],
+      needleMiddle: [MARK.x + mx * MARK.size, MARK.y + my * MARK.size, MARK.z + (front - MARK.back) / 2],
+      logLength: [Math.log(rest.length), Math.log(STRIP_LENGTH), Math.log(side.length * MARK.size)],
+      needleHeading: side.heading,
+      needleOuter,
+      needleInner,
+      needleSpare,
+      needleHalfDepth: (front + MARK.back) / 2,
+      delay: ((ids[i] * 7) % RIBBONS) / RIBBONS,
     };
   });
 }
@@ -559,18 +619,13 @@ const ease = (x: number) => {
   return t * t * t * (t * (t * 6 - 15) + 10);
 };
 
-/* How far the film has taken the ribbons out of their look and into strips, and out of strips and into the star. */
-const UNROLL = [0.07, 0.46];
-const GATHER = [0.5, 0.9];
-const STAGGER = 0.42;
-
 /*
  * The home page's film. The hoops go one at a time, front to back, each
  * reeled in along itself: `go` is when the first starts, `goEach` the time
  * between one and the next and `goFor` how long each takes. The last hoop
- * wraps the star during `wrap`, from its middle out to its ends, which `lag`
- * holds back. Then the star's inner layers draw themselves in, one after
- * another, from `grow`. Going home the star comes apart first and the hoops
+ * wraps the ring during `wrap`, from its middle out to its ends, which `lag`
+ * holds back. Then the needle's layers draw themselves in, one after
+ * another, from `grow`. Going home the mark comes apart first and the hoops
  * reel back out after it.
  */
 const TRAIL = {
@@ -582,6 +637,42 @@ const TRAIL = {
   grow: 0.62,
   growEach: 0.022,
   growFor: 0.14,
+};
+
+/*
+ * The film along the road, with its times given as for the home page's. The
+ * ribbons unroll into strips during `unroll`, one after another: `stagger`
+ * is how much of that time the last one waits. Once they all have, the lanes
+ * fall away one at a time, and the road has dark under it from `dark`. The
+ * last lane is followed alone for a moment before it wraps the ring.
+ *
+ * A lane falls like a ribbon let go at the near end: the fall runs along it
+ * away from the camera, and `wave` is how much of the lane's time the far
+ * end waits, counted from `near` of the way along it, which is as much as the
+ * camera sees. Each part of it drops by `drop`, gathering speed, and as it
+ * goes drifts `drift` out to its own side of the road and turns over by
+ * `roll`, its outer edge first. From `thin` of the way down it narrows to
+ * nothing, so it is gone before it stops. Going home the lanes rise back as
+ * they bend into the look.
+ */
+const TRAVEL = {
+  unroll: [0.04, 0.28],
+  stagger: 0.42,
+  go: 0.28,
+  goEach: 0.022,
+  goFor: 0.18,
+  wave: 0.35,
+  near: 0.25,
+  drop: 16,
+  drift: 5,
+  roll: 1.9,
+  thin: 0.6,
+  dark: [0.2, 0.3],
+  wrap: [0.59, 0.87],
+  lag: 0.5,
+  grow: 0.71,
+  growEach: 0.017,
+  growFor: 0.11,
 };
 
 /* A smooth curve through the camera's stops, so it never halts at one. */
@@ -641,15 +732,16 @@ layout(location = 3) in vec2 aAlong;
 uniform mat4 uCamera;
 uniform vec4 uBars[${RIBBONS * 3}];
 uniform vec3 uMix[${RIBBONS}];
+uniform float uTone[${RIBBONS}];
 out vec3 vPosition;
 out vec3 vNormal;
 out float vEdge;
 out float vAlong;
 flat out vec4 vBarHoop;
 flat out vec4 vBarStrip;
-flat out vec4 vBarStar;
+flat out vec4 vBarMark;
 flat out vec3 vGain;
-flat out float vStar;
+flat out float vMark;
 flat out float vTone;
 flat out float vFacet;
 void main() {
@@ -661,13 +753,13 @@ void main() {
   vAlong = aAlong.x;
   vBarHoop = uBars[ribbon];
   vBarStrip = uBars[ribbon + ${RIBBONS}];
-  vBarStar = uBars[ribbon + ${RIBBONS * 2}];
+  vBarMark = uBars[ribbon + ${RIBBONS * 2}];
   // A bar shows only while its ribbon is close to the arrangement it belongs to, so the three never smear together.
   vGain = mixed * mixed * mixed * mixed;
-  vStar = mixed.z;
-  // Loose ribbons each have their own shade. In the star the layers lighten towards the centre,
+  vMark = mixed.z;
+  // Loose ribbons each have their own shade. In the mark the layers lighten from the ring to the needle's centre,
   // and neighbouring sides differ a little, like the facets of a cut stone.
-  vTone = mix(0.82, 1.08, fract(float(ribbon) * 0.618));
+  vTone = uTone[ribbon];
   vFacet = float(ribbon / ${SIDES}) * 0.085 + (ribbon % 2 == 0 ? 0.03 : -0.03);
   gl_Position = uCamera * vec4(aPosition, 1.0);
 }`;
@@ -685,9 +777,9 @@ in float vEdge;
 in float vAlong;
 flat in vec4 vBarHoop;
 flat in vec4 vBarStrip;
-flat in vec4 vBarStar;
+flat in vec4 vBarMark;
 flat in vec3 vGain;
-flat in float vStar;
+flat in float vMark;
 flat in float vTone;
 flat in float vFacet;
 uniform vec3 uEye;
@@ -695,6 +787,7 @@ uniform vec3 uKey;
 uniform vec3 uHaze;
 uniform vec2 uFade;
 uniform float uGround;
+uniform float uSink;
 out vec4 outColor;
 
 vec3 blues(float t) {
@@ -724,19 +817,21 @@ void main() {
   float lit = max(dot(normal, normalize(uKey - vPosition)), 0.0);
   float sky = 0.5 + 0.5 * normal.y;
   float rim = pow(1.0 - max(dot(normal, view), 0.0), 3.0);
-  // Loose ribbons are dim and sink into the dark at their feet. The star is brighter, and lit evenly from top to bottom.
+  // Loose ribbons are dim and sink into the dark at their feet. The mark is brighter, and lit evenly from top to bottom.
   float ground = mix(1.0, smoothstep(-2.8, 3.0, vPosition.y), uGround);
   float loose = (0.05 + 0.6 * lit + 0.1 * sky + 0.14 * rim) * vTone * ground;
   float cut = 0.3 + 0.58 * lit + 0.1 * rim + vFacet;
-  vec3 color = blues(mix(loose, cut, vStar));
+  vec3 color = blues(mix(loose, cut, vMark));
 
-  vec2 glow = vGain.x * bar(vBarHoop) + vGain.y * bar(vBarStrip) + vGain.z * bar(vBarStar);
+  vec2 glow = vGain.x * bar(vBarHoop) + vGain.y * bar(vBarStrip) + vGain.z * bar(vBarMark);
   float core = 1.0 - smoothstep(0.026, 0.026 + max(fwidth(vEdge) * 1.5, 0.008), vEdge);
   float pool = exp(-vEdge * 4.0);
   vec3 shine = glow.x * core * vec3(1.5) + (glow.x * 0.6 + glow.y * 0.3) * pool * vec3(0.4, 0.58, 1.0);
   shine *= ground * ground;
 
   float haze = 1.0 - exp(-max(range - uFade.x, 0.0) * uFade.y);
+  // Along the road, a lane that falls away sinks into the dark under it.
+  haze = max(haze, uSink * (1.0 - smoothstep(-14.0, -4.0, vPosition.y)));
   color = mix(color + shine, uHaze, haze);
   color += (hash(gl_FragCoord.xy) - 0.5) * 0.014;
   outColor = vec4(color, 1.0);
@@ -817,15 +912,31 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
   const uniforms = <T extends string>(program: WebGLProgram, names: T[]) =>
     Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(program, n)])) as Record<T, WebGLUniformLocation | null>;
   const backdropAt = uniforms(backdrop, ["uSize", "uGlow"]);
-  const ribbonAt = uniforms(ribbon, ["uCamera", "uBars", "uMix", "uEye", "uKey", "uHaze", "uFade", "uGround"]);
+  const ribbonAt = uniforms(ribbon, ["uCamera", "uBars", "uMix", "uTone", "uEye", "uKey", "uHaze", "uFade", "uGround", "uSink"]);
   const spriteAt = uniforms(sprite, ["uView", "uLens"]);
 
   const { shapes, shot: opening, glow, fit, trail } = LOOKS[look];
   const all = shapes();
-  // In the home page's film a ribbon's place in the list is the part it plays in the star, so the shader shades it right.
-  const ribbons = describeRibbons(trail ? trail.map((k) => all[k]) : all);
-  const path = [opening, ...(trail ? FLIGHT : CAMERA).slice(1)];
+  const road = castRoad(all);
+  const strips = layStrips(all, road.lanes, road.lead);
+  // A ribbon's place in the list is the part it plays in the mark, so the shader shades it right.
+  const parts = trail ?? road.parts;
+  // Along the road a ribbon is still known by its place in the look, so the look is the same whichever parts its ribbons play.
+  const ids = trail ? parts.map((_, i) => i) : parts;
+  const ribbons = describeRibbons(
+    parts.map((k) => all[k]),
+    parts.map((k) => strips[k]),
+    ids,
+  );
+  const path = [opening, ...(trail ? FLIGHT : ROAD).slice(1)];
   const vertexCount = RIBBONS * RIBBON_VERTS;
+
+  /* Loose ribbons each have their own shade, which never changes. */
+  gl.useProgram(ribbon);
+  gl.uniform1fv(
+    ribbonAt.uTone,
+    ids.map((id) => 0.82 + 0.26 * ((id * 0.618) % 1)),
+  );
 
   /* What never changes: how far along its ribbon each vertex is, and which ribbon that is. */
   const fixed = new Float32Array(vertexCount * 2);
@@ -922,7 +1033,10 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
     dust.set([random() * 22 - 9, random() * 9 - 3, random() * 18 - 9, 0.012 + random() * 0.03, 0.15 + random() * 0.5, random() * TAU], d * 6);
   }
 
-  /* A ribbon as it is to be drawn: for each cross-section, its heading, centre, reach out and in from the centre, half depth, and depth. */
+  /*
+   * A ribbon as it is to be drawn: for each cross-section, its heading, centre, reach out and in from the centre,
+   * half depth, and depth. And how far it is turned about its own centre line, which is not at all unless it is falling.
+   */
   const heading = new Float32Array(RINGS);
   const lineX = new Float32Array(RINGS);
   const lineY = new Float32Array(RINGS);
@@ -930,6 +1044,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
   const innerAt = new Float32Array(RINGS);
   const depthAt = new Float32Array(RINGS);
   const levelAt = new Float32Array(RINGS);
+  const turnAt = new Float32Array(RINGS);
 
   /* Writes ribbon `i`'s vertices from the lists above, and keeps its lit edge for the bloom. */
   function lay(i: number) {
@@ -948,131 +1063,154 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
     for (let n = 0; n < RINGS; n++) {
       const tx = Math.cos(heading[n]);
       const ty = Math.sin(heading[n]);
-      // "Out" is to the left of the direction of travel: the outside of a hoop, the top of a strip, the outside of the star.
-      const outX = -ty;
-      const outY = tx;
+      // "Out" is to the left of the direction of travel: the outside of a hoop, the top of a strip, the outside of the mark.
+      // "Up" is towards +z. A ribbon that is turned about its centre line has both turned with it.
+      const turn = turnAt[n];
+      const ct = turn ? Math.cos(turn) : 1;
+      const st = turn ? Math.sin(turn) : 0;
+      const outX = -ty * ct;
+      const outY = tx * ct;
+      const outZ = st;
+      const upX = ty * st;
+      const upY = -tx * st;
+      const upZ = ct;
       const outer = outerAt[n];
       const inner = innerAt[n];
       const hw = depthAt[n];
       const z = levelAt[n];
-      const ox = lineX[n] + outX * outer;
-      const oy = lineY[n] + outY * outer;
-      const ix = lineX[n] - outX * inner;
-      const iy = lineY[n] - outY * inner;
+      // The four corners: the outer edge at the back and at the front, which is the lit one, then the inner edge.
+      const ax = lineX[n] + outX * outer - upX * hw;
+      const ay = lineY[n] + outY * outer - upY * hw;
+      const az = z + outZ * outer - upZ * hw;
+      const bx = lineX[n] + outX * outer + upX * hw;
+      const by = lineY[n] + outY * outer + upY * hw;
+      const bz = z + outZ * outer + upZ * hw;
+      const cx = lineX[n] - outX * inner + upX * hw;
+      const cy = lineY[n] - outY * inner + upY * hw;
+      const cz = z - outZ * inner + upZ * hw;
+      const dx = lineX[n] - outX * inner - upX * hw;
+      const dy = lineY[n] - outY * inner - upY * hw;
+      const dz = z - outZ * inner - upZ * hw;
       const across = outer + inner;
 
-      put(ox, oy, z - hw, outX, outY, 0, hw * 2);
-      put(ox, oy, z + hw, outX, outY, 0, 0);
-      put(ox, oy, z + hw, 0, 0, 1, 0);
-      put(ix, iy, z + hw, 0, 0, 1, across);
-      put(ix, iy, z + hw, -outX, -outY, 0, FAR_FROM_EDGE);
-      put(ix, iy, z - hw, -outX, -outY, 0, FAR_FROM_EDGE);
-      put(ix, iy, z - hw, 0, 0, -1, FAR_FROM_EDGE);
-      put(ox, oy, z - hw, 0, 0, -1, FAR_FROM_EDGE);
+      put(ax, ay, az, outX, outY, outZ, hw * 2);
+      put(bx, by, bz, outX, outY, outZ, 0);
+      put(bx, by, bz, upX, upY, upZ, 0);
+      put(cx, cy, cz, upX, upY, upZ, across);
+      put(cx, cy, cz, -outX, -outY, -outZ, FAR_FROM_EDGE);
+      put(dx, dy, dz, -outX, -outY, -outZ, FAR_FROM_EDGE);
+      put(dx, dy, dz, -upX, -upY, -upZ, FAR_FROM_EDGE);
+      put(ax, ay, az, -upX, -upY, -upZ, FAR_FROM_EDGE);
 
       const e = (i * RINGS + n) * 3;
-      edges[e] = ox;
-      edges[e + 1] = oy;
-      edges[e + 2] = z + hw;
+      edges[e] = bx;
+      edges[e + 1] = by;
+      edges[e + 2] = bz;
 
       if (n === 0 || n === SEGMENTS) {
         const facing = n === 0 ? -1 : 1;
         const cap = (i * RIBBON_VERTS + RINGS * RING_VERTS + (n === 0 ? 0 : 4)) * DYNAMIC;
         const ring = o;
         o = cap;
-        put(ox, oy, z - hw, tx * facing, ty * facing, 0, FAR_FROM_EDGE);
-        put(ox, oy, z + hw, tx * facing, ty * facing, 0, FAR_FROM_EDGE);
-        put(ix, iy, z - hw, tx * facing, ty * facing, 0, FAR_FROM_EDGE);
-        put(ix, iy, z + hw, tx * facing, ty * facing, 0, FAR_FROM_EDGE);
+        put(ax, ay, az, tx * facing, ty * facing, 0, FAR_FROM_EDGE);
+        put(bx, by, bz, tx * facing, ty * facing, 0, FAR_FROM_EDGE);
+        put(dx, dy, dz, tx * facing, ty * facing, 0, FAR_FROM_EDGE);
+        put(cx, cy, cz, tx * facing, ty * facing, 0, FAR_FROM_EDGE);
         o = ring;
       }
     }
   }
 
-  /* Lays every ribbon out for the given blend of the three arrangements, and for how far home it has been brought. */
-  let builtUnroll = -1;
-  let builtGather = -1;
-  let builtHome = -1;
-  function build(unroll: number, gather: number, home: number) {
-    builtUnroll = unroll;
-    builtGather = gather;
-    builtHome = home;
-    // Depth and width move for every ribbon at once, though each bends in its own time. The ribbons are
-    // stacked in the same order at rest and as strips, so moving together they never pass through each other.
-    const together = ease(unroll) * (1 - ease(home));
-    for (let i = 0; i < RIBBONS; i++) {
-      const r = ribbons[i];
-      const { rest, strip } = r;
-      // Going home, each ribbon bends from the shape it is in straight to its shape at rest, one after another.
-      const away = 1 - ease((home - r.delay[0] * STAGGER) / (1 - STAGGER));
-      const toStrip = ease((unroll - r.delay[0] * STAGGER) / (1 - STAGGER)) * away;
-      const toStar = ease((gather - r.delay[1] * STAGGER) / (1 - STAGGER));
-      const atRest = 1 - toStrip;
-      const asStrip = toStrip * (1 - toStar);
-      const asStar = toStrip * toStar;
-      mix.set([atRest, asStrip, asStar], i * 3);
-
-      const length = Math.exp(atRest * r.logLength[0] + asStrip * r.logLength[1] + asStar * r.logLength[2]);
-      const step = length / SEGMENTS;
-      for (let n = 0; n < RINGS; n++) {
-        heading[n] = atRest * rest.heading[n] + asStar * r.starHeading[n];
-      }
-
-      // Walk the centre line out from its middle, a step at a time along the blended heading.
-      const middle = SEGMENTS / 2;
-      lineX[middle] = atRest * rest.middle[0] + asStrip * strip.x + asStar * r.starMiddle[0];
-      lineY[middle] = atRest * rest.middle[1] + asStrip * strip.y + asStar * r.starMiddle[1];
-      walk(heading, step, lineX, lineY);
-      const flat = 1 - asStar;
-      const level = flat * (rest.middle[2] + (strip.z - rest.middle[2]) * together) + asStar * r.starMiddle[2];
-      // A ghost is no wider than its own unrolling, so it never shows as a hoop.
-      const grown = rest.ghost ? Math.min(together, toStrip) : together;
-      const flatThickness = flat * ((rest.ghost ? 0 : rest.ht * (1 - together)) + strip.ht * grown);
-      const flatWidth = flat * ((rest.ghost ? 0 : rest.hw * (1 - together)) + strip.hw * grown);
-      // In the star a layer stops dead where it runs out of room. On the way there its depth tapers off instead, so no step shows.
-      const taper = 0.004 + 0.3 * (1 - asStar);
-      for (let n = 0; n < RINGS; n++) {
-        outerAt[n] = flatThickness + asStar * r.starOuter[n];
-        innerAt[n] = flatThickness + asStar * r.starInner[n];
-        depthAt[n] = flatWidth + asStar * r.starHalfDepth * ease(r.starSpare[n] / taper);
-        levelAt[n] = rest.lift ? level + atRest * rest.lift[n] : level;
-      }
-      lay(i);
-    }
-    gl!.bindBuffer(gl!.ARRAY_BUFFER, shapeBuffer);
-    gl!.bufferSubData(gl!.ARRAY_BUFFER, 0, shape);
-  }
-
   /*
-   * For the home page's film: every ribbon's centre line at rest and, for the
-   * inner layers, in the star, so a ribbon can be drawn only part of the way
-   * along. And the outline the last hoop wraps.
+   * Every ribbon's centre line at rest and, for the needle's layers, in the
+   * needle, so a ribbon can be drawn only part of the way along. And the ring
+   * the last ribbon wraps.
    */
   const restX = ribbons.map(() => new Float32Array(RINGS));
   const restY = ribbons.map(() => new Float32Array(RINGS));
-  const starX = ribbons.map(() => new Float32Array(RINGS));
-  const starY = ribbons.map(() => new Float32Array(RINGS));
+  const needleX = ribbons.map(() => new Float32Array(RINGS));
+  const needleY = ribbons.map(() => new Float32Array(RINGS));
   ribbons.forEach((r, i) => {
     restX[i][SEGMENTS / 2] = r.rest.middle[0];
     restY[i][SEGMENTS / 2] = r.rest.middle[1];
     walk(r.rest.heading, r.rest.length / SEGMENTS, restX[i], restY[i]);
-    starX[i][SEGMENTS / 2] = r.starMiddle[0];
-    starY[i][SEGMENTS / 2] = r.starMiddle[1];
-    walk(r.starHeading, Math.exp(r.logLength[2]) / SEGMENTS, starX[i], starY[i]);
+    needleX[i][SEGMENTS / 2] = r.needleMiddle[0];
+    needleY[i][SEGMENTS / 2] = r.needleMiddle[1];
+    walk(r.needleHeading, Math.exp(r.logLength[2]) / SEGMENTS, needleX[i], needleY[i]);
   });
-  const outline = trail ? measureStarOutline() : null;
-  // The hoops that go, front to back, and so the order they go in. The first ribbon is the one that stays.
-  const goes = new Array<number>(RIBBONS).fill(-1);
-  ribbons
-    .map((r, i) => ({ i, z: r.rest.middle[2], shown: !r.rest.ghost && i > 0 }))
-    .filter((r) => r.shown)
-    .sort((a, b) => b.z - a.z)
-    .forEach((r, order) => (goes[r.i] = order));
+  const rim = measureRim();
+  // Each ribbon's turn to go. The first ribbon is the one that stays. The hoops that show go front to back, and the lanes as they were cast.
+  const goes = trail ? new Array<number>(RIBBONS).fill(-1) : road.falls;
+  if (trail) {
+    ribbons
+      .map((r, i) => ({ i, z: r.rest.middle[2], shown: !r.rest.ghost && i > 0 }))
+      .filter((r) => r.shown)
+      .sort((a, b) => b.z - a.z)
+      .forEach((r, order) => (goes[r.i] = order));
+  }
   /* Where each ribbon's drawn part starts along its whole length, and how much of the length it is, so its bars of light stay put on it. */
   const drawnFrom = new Float32Array(RIBBONS);
   const drawnSpan = new Float32Array(RIBBONS).fill(1);
   const weight = new Float32Array(RINGS);
   const steps = new Float32Array(SEGMENTS);
+  const fellAt = new Float32Array(RINGS);
+  const slidAt = new Float32Array(RINGS);
+
+  /*
+   * Fills the lists above with ribbon `i` loose: `toStrip` of the way from its shape at rest to its strip, with
+   * its depth and width `together` of the way there. Its middle is placed, and its centre line is left to be
+   * walked out. Returns the distance from one cross-section to the next.
+   */
+  function loosen(i: number, toStrip: number, together: number) {
+    const r = ribbons[i];
+    const { rest, strip } = r;
+    const atRest = 1 - toStrip;
+    for (let n = 0; n < RINGS; n++) heading[n] = atRest * rest.heading[n];
+    lineX[SEGMENTS / 2] = atRest * rest.middle[0] + toStrip * strip.x;
+    lineY[SEGMENTS / 2] = atRest * rest.middle[1] + toStrip * strip.y;
+    const level = rest.middle[2] + (strip.z - rest.middle[2]) * together;
+    // A ghost is no wider than its own unrolling, so it never shows as a hoop.
+    const grown = rest.ghost ? Math.min(together, toStrip) : together;
+    const thickness = (rest.ghost ? 0 : rest.ht * (1 - together)) + strip.ht * grown;
+    const width = (rest.ghost ? 0 : rest.hw * (1 - together)) + strip.hw * grown;
+    for (let n = 0; n < RINGS; n++) {
+      outerAt[n] = innerAt[n] = thickness;
+      depthAt[n] = width;
+      levelAt[n] = rest.lift ? level + atRest * rest.lift[n] : level;
+    }
+    drawnFrom[i] = 0;
+    drawnSpan[i] = 1;
+    return Math.exp(atRest * r.logLength[0] + toStrip * r.logLength[1]) / SEGMENTS;
+  }
+
+  /*
+   * Lets the ribbon the lists above hold fall away, `fallen` of the way, to the `side` of the road it is on.
+   * `step` is the distance between its cross-sections. Going home, `keep` is how much of the fall still stands.
+   */
+  function letFall(fallen: number, keep: number, side: number, step: number) {
+    const { wave, near, drop, drift, roll, thin } = TRAVEL;
+    for (let n = 0; n < RINGS; n++) {
+      const along = clamp01((n / SEGMENTS - near) / (1 - near));
+      const part = clamp01(fallen * (1 + wave) - wave * along);
+      fellAt[n] = part * part * keep;
+      slidAt[n] = part * (2 - part) * keep;
+      const narrow = clamp01((part - thin) / (1 - thin));
+      weight[n] = 1 - narrow * narrow * (3 - 2 * narrow) * keep;
+    }
+    for (let n = 0; n < RINGS; n++) {
+      const before = Math.max(0, n - 1);
+      const after = Math.min(SEGMENTS, n + 1);
+      // The part that has fallen further hangs below the part that has not, so the line tips between them.
+      const tip = (drop * (fellAt[after] - fellAt[before])) / ((after - before) * step);
+      heading[n] = Math.atan2(Math.sin(heading[n]) - tip, Math.cos(heading[n]));
+      lineY[n] -= drop * fellAt[n];
+      levelAt[n] += side * drift * slidAt[n];
+      turnAt[n] = side * roll * slidAt[n];
+      outerAt[n] *= weight[n];
+      innerAt[n] *= weight[n];
+      depthAt[n] *= weight[n];
+    }
+  }
 
   /* Draws ribbon `i` at rest, only from `from` to `to` of the way along it, thinning out as it gets short. */
   function layRest(i: number, from: number, to: number) {
@@ -1094,19 +1232,19 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
     lay(i);
   }
 
-  /* Draws ribbon `i` as its layer of the star, only the first `to` of the way along it. */
-  function layStar(i: number, to: number) {
+  /* Draws ribbon `i` as its layer of the needle, only the first `to` of the way along it. */
+  function layNeedle(i: number, to: number) {
     const r = ribbons[i];
-    for (let n = 0; n < RINGS; n++) heading[n] = sample(r.starHeading, (to * n) / SEGMENTS);
-    lineX[SEGMENTS / 2] = sample(starX[i], to / 2);
-    lineY[SEGMENTS / 2] = sample(starY[i], to / 2);
+    for (let n = 0; n < RINGS; n++) heading[n] = sample(r.needleHeading, (to * n) / SEGMENTS);
+    lineX[SEGMENTS / 2] = sample(needleX[i], to / 2);
+    lineY[SEGMENTS / 2] = sample(needleY[i], to / 2);
     walk(heading, (Math.exp(r.logLength[2]) * to) / SEGMENTS, lineX, lineY);
     for (let n = 0; n < RINGS; n++) {
       const f = (to * n) / SEGMENTS;
-      outerAt[n] = sample(r.starOuter, f);
-      innerAt[n] = sample(r.starInner, f);
-      depthAt[n] = r.starHalfDepth * ease(sample(r.starSpare, f) / 0.004);
-      levelAt[n] = r.starMiddle[2];
+      outerAt[n] = sample(r.needleOuter, f);
+      innerAt[n] = sample(r.needleInner, f);
+      depthAt[n] = r.needleHalfDepth * ease(sample(r.needleSpare, f) / 0.004);
+      levelAt[n] = r.needleMiddle[2];
     }
     mix.set([0, 0, 1], i * 3);
     drawnFrom[i] = 0;
@@ -1114,68 +1252,102 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
     lay(i);
   }
 
-  /* Bends the first ribbon from its hoop round the star's outline, `wrap` of the way, from its middle out to its ends. */
-  function layOutline(wrap: number) {
-    if (!outline) return;
-    const { rest } = ribbons[0];
+  /*
+   * Bends the first ribbon round into the mark's ring, `wrap` of the way, from its middle out to its ends, which
+   * `lag` holds back. The lists above hold it loose, with `step` between its cross-sections and its centre line
+   * not yet walked out. Returns how far its middle has gone.
+   */
+  function wrapRim(wrap: number, lag: number, step: number) {
     for (let n = 0; n < RINGS; n++) {
       const off = Math.abs(n / SEGMENTS - 0.5) * 2;
-      weight[n] = ease((wrap - TRAIL.lag * off) / (1 - TRAIL.lag));
-      heading[n] = rest.heading[n] + (outline.heading[n] - rest.heading[n]) * weight[n];
+      weight[n] = ease((wrap - lag * off) / (1 - lag));
+      heading[n] += (rim.heading[n] - heading[n]) * weight[n];
     }
-    const fromStep = Math.log(rest.length / SEGMENTS);
-    const toStep = Math.log(outline.length / SEGMENTS);
+    const fromStep = Math.log(step);
     for (let n = 0; n < SEGMENTS; n++) {
-      steps[n] = Math.exp(fromStep + (toStep - fromStep) * (weight[n] + weight[n + 1]) * 0.5);
+      steps[n] = Math.exp(fromStep + (Math.log(rim.steps[n]) - fromStep) * (weight[n] + weight[n + 1]) * 0.5);
     }
     const middle = SEGMENTS / 2;
     const w = weight[middle];
-    lineX[middle] = rest.middle[0] + (outline.middle[0] - rest.middle[0]) * w;
-    lineY[middle] = rest.middle[1] + (outline.middle[1] - rest.middle[1]) * w;
+    lineX[middle] += (rim.middle[0] - lineX[middle]) * w;
+    lineY[middle] += (rim.middle[1] - lineY[middle]) * w;
     walk(heading, steps, lineX, lineY);
     for (let n = 0; n < RINGS; n++) {
       const k = weight[n];
-      lineX[n] += outline.fixX[n] * k;
-      lineY[n] += outline.fixY[n] * k;
-      outerAt[n] = rest.ht * (1 - k);
-      innerAt[n] = rest.ht + (outline.inner[n] - rest.ht) * k;
-      depthAt[n] = rest.hw + (outline.halfDepth * ease(outline.spare[n] / 0.004) - rest.hw) * k;
-      levelAt[n] = rest.middle[2] + (outline.z - rest.middle[2]) * k;
+      outerAt[n] *= 1 - k;
+      innerAt[n] += (rim.inward[n] - innerAt[n]) * k;
+      depthAt[n] += (rim.depth[n] - depthAt[n]) * k;
+      levelAt[n] += (rim.z - levelAt[n]) * k;
     }
-    mix.set([1 - w, 0, w], 0);
-    lay(0);
+    return w;
   }
 
   /* Lays every ribbon out for the home page's film, and for how far home it has been brought. */
-  let builtFilm = -1;
   function buildTrail(film: number, home: number) {
-    builtFilm = film;
-    builtHome = home;
-    // Going home, the star comes apart first. A hoop that came back as part of the star reels out only once that part is gone.
+    // Going home, the mark comes apart first. A hoop that came back as part of the mark reels out only once that part is gone.
     const apart = ease(home / 0.55);
     const wrap = clamp01((film - TRAIL.wrap[0]) / (TRAIL.wrap[1] - TRAIL.wrap[0])) * (1 - apart);
-    layOutline(wrap);
+    const wrapped = wrapRim(wrap, TRAIL.lag, loosen(0, 0, 0));
+    mix.set([1 - wrapped, 0, wrapped], 0);
+    lay(0);
     for (let i = 1; i < RIBBONS; i++) {
       const grown = i >= SIDES ? ease((film - TRAIL.grow - (i - SIDES) * TRAIL.growEach) / TRAIL.growFor) * (1 - apart) : 0;
       if (grown > 0.002) {
-        layStar(i, grown);
+        layNeedle(i, grown);
         continue;
       }
       const back = ease((home - (i >= SIDES ? 0.5 : 0.25)) / 0.5);
       const gone = goes[i] < 0 ? 0 : ease((film - TRAIL.go - goes[i] * TRAIL.goEach) / TRAIL.goFor) * (1 - back);
       layRest(i, gone, 1);
     }
-    gl!.bindBuffer(gl!.ARRAY_BUFFER, shapeBuffer);
-    gl!.bufferSubData(gl!.ARRAY_BUFFER, 0, shape);
+  }
+
+  /* Lays every ribbon out for the film along the road, and for how far home it has been brought. */
+  function buildRoad(film: number, home: number) {
+    const T = TRAVEL;
+    const unroll = clamp01((film - T.unroll[0]) / (T.unroll[1] - T.unroll[0]));
+    // Depth and width move for every ribbon at once, though each bends in its own time. The ribbons are
+    // stacked in the same order at rest and as strips, so moving together they never pass through each other.
+    const together = ease(unroll) * (1 - ease(home));
+    // Going home, the mark comes apart first. A lane that came back as part of the mark rises back only once that part is gone.
+    const apart = ease(home / 0.55);
+    for (let i = 0; i < RIBBONS; i++) {
+      const r = ribbons[i];
+      const grown = i >= SIDES ? ease((film - T.grow - (i - SIDES) * T.growEach) / T.growFor) * (1 - apart) : 0;
+      if (grown > 0.002) {
+        layNeedle(i, grown);
+        continue;
+      }
+      // Going home, each ribbon bends from the shape it is in straight to its shape at rest, one after another.
+      const away = 1 - ease((home - r.delay * T.stagger) / (1 - T.stagger));
+      const toStrip = ease((unroll - r.delay * T.stagger) / (1 - T.stagger)) * away;
+      const step = loosen(i, toStrip, together);
+      if (i === 0) {
+        const wrap = clamp01((film - T.wrap[0]) / (T.wrap[1] - T.wrap[0])) * (1 - apart);
+        const wrapped = wrapRim(wrap, T.lag, step);
+        mix.set([(1 - toStrip) * (1 - wrapped), toStrip * (1 - wrapped), wrapped], 0);
+      } else {
+        walk(heading, step, lineX, lineY);
+        const fallen = clamp01((film - T.go - goes[i] * T.goEach) / T.goFor);
+        const keep = 1 - ease((home - (i >= SIDES ? 0.5 : 0.25)) / 0.5);
+        if (fallen > 0) letFall(fallen, keep, road.side[i], step);
+        // A lane's bars of light go out as it lets go.
+        const lit = 1 - fallen * keep;
+        mix.set([(1 - toStrip) * lit, toStrip * lit, 0], i * 3);
+      }
+      lay(i);
+      // No other ribbon is turned, so the list is cleared for the next.
+      turnAt.fill(0);
+    }
   }
 
   /*
    * The bars of light. Each ribbon has one description for each arrangement:
    * the bar's centre, half its length and how often it repeats, all as
    * fractions of the ribbon's length, and then its strength. A hoop's bars
-   * divide a turn evenly, so they run round and round. A strip carries several.
-   * The four outer sides of the star (the first four ribbons) share one bar,
-   * which repeats every four sides and so runs right around the star.
+   * divide a turn evenly, so they run round and round. A strip carries several,
+   * though some strips are dark; the one the film follows never is. The mark's
+   * ring is one ribbon, the first, with two bars running round it.
    */
   /* These run every frame, so they write straight into their arrays and leave nothing behind for the browser to clear up. */
   const bars = new Float32Array(RIBBONS * 3 * 4);
@@ -1193,17 +1365,15 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
       if (light && span > 1e-3) {
         placeBar(i * 4, (light[0] + time * light[1] - drawnFrom[i]) / span, light[2] / span, light[3] / span, 1);
       } else placeBar(i * 4, 0, 1, 1, 0);
+      const id = ids[i];
       placeBar(
         (RIBBONS + i) * 4,
-        i * 0.37 + time * (0.1 + (i % 5) * 0.018),
+        id * 0.37 + time * (0.1 + (id % 5) * 0.018),
         1.5 / STRIP_LENGTH,
-        0.3 + (i % 3) * 0.06,
-        i % 3 === 1 ? 0 : 1,
+        0.3 + (id % 3) * 0.06,
+        i === 0 || id % 3 !== 1 ? 1 : 0,
       );
-      // In the home page's film the outline is one ribbon, with two bars running round it.
-      if (trail) placeBar((RIBBONS * 2 + i) * 4, time * 0.105, 0.05, 0.5, i === 0 ? 1 : 0);
-      else if (i < SIDES) placeBar((RIBBONS * 2 + i) * 4, time * 0.42 - i, 0.2, SIDES, 1);
-      else placeBar((RIBBONS * 2 + i) * 4, 0, 1, 1, 0);
+      placeBar((RIBBONS * 2 + i) * 4, time * 0.105, 0.05, 0.5, i === 0 ? 1 : 0);
       // The same fourth power as in the shader, so the bloom fades with the bar it belongs to.
       for (let s = 0; s < 3; s++) gain[i * 3 + s] = Math.pow(mix[i * 3 + s], 4);
     }
@@ -1320,6 +1490,8 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
   }
 
   let disposed = false;
+  let builtFilm = -1;
+  let builtHome = -1;
 
   const scene: HeroScene = {
     resize(width, height, dpr) {
@@ -1335,12 +1507,14 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
 
     render(time, film, swayX, swayY, home = 0) {
       if (disposed) return;
-      if (trail) {
-        if (film !== builtFilm || home !== builtHome) buildTrail(film, home);
-      } else {
-        const unroll = clamp01((film - UNROLL[0]) / (UNROLL[1] - UNROLL[0]));
-        const gather = clamp01((film - GATHER[0]) / (GATHER[1] - GATHER[0]));
-        if (unroll !== builtUnroll || gather !== builtGather || home !== builtHome) build(unroll, gather, home);
+      // The ribbons are laid out again only when the film or the way home has moved on.
+      if (film !== builtFilm || home !== builtHome) {
+        builtFilm = film;
+        builtHome = home;
+        if (trail) buildTrail(film, home);
+        else buildRoad(film, home);
+        gl.bindBuffer(gl.ARRAY_BUFFER, shapeBuffer);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, shape);
       }
       placeBars(time);
 
@@ -1354,7 +1528,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
       const around = (swing + swayX * 2.4 + Math.sin(time * 0.21) * 1.1) * rad;
       const above = (lift - swayY * 1.4 + Math.sin(time * 0.17) * 0.5) * rad;
       // A tall, narrow screen sees less to either side, so the camera stands further back: all the way for
-      // the star, which has to fit, and part of the way before that, where the ribbons may run off the sides.
+      // the mark, which has to fit, and part of the way before that, where the ribbons may run off the sides.
       // It also aims lower at rest, which lifts the hoops clear of the text stacked at the foot of the screen.
       const settle = ease((film - 0.6) / 0.4) * stay;
       const narrow = Math.max(1, 1.15 / aspect);
@@ -1411,13 +1585,14 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
           camera[c * 4 + r] = sum;
         }
       }
-      foot = fromTop(STAR.x, STAR.y - STAR.size, STAR.z);
+      foot = fromTop(MARK.x, MARK.y - MARK.size, MARK.z);
 
+      // The backdrop leaves depth writing off, and depth cannot be cleared until it is back on.
+      gl.depthMask(true);
       gl.clear(gl.DEPTH_BUFFER_BIT);
 
       gl.disable(gl.BLEND);
       gl.enable(gl.DEPTH_TEST);
-      gl.depthMask(true);
       gl.useProgram(ribbon);
       gl.bindVertexArray(ribbonArray);
       gl.uniformMatrix4fv(ribbonAt.uCamera, false, camera);
@@ -1434,8 +1609,10 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
       gl.uniform3f(ribbonAt.uHaze, 0.018, 0.05, 0.11);
       // Ribbons fade into the dark with distance, measured from wherever the camera has had to stand.
       gl.uniform2f(ribbonAt.uFade, 6.5 * stand, 0.095 / stand);
-      // At rest the hoops sink into the dark at their feet. The star is lit evenly.
+      // At rest the hoops sink into the dark at their feet. The mark is lit evenly.
       gl.uniform1f(ribbonAt.uGround, 1 - ease(film / 0.5) * stay);
+      // The dark under the road is there only while there is a road.
+      gl.uniform1f(ribbonAt.uSink, trail ? 0 : ease((film - TRAVEL.dark[0]) / (TRAVEL.dark[1] - TRAVEL.dark[0])) * stay);
       gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
 
       // The backdrop fills what the ribbons have left, so no part of the screen is shaded twice.
@@ -1443,9 +1620,9 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
       gl.useProgram(backdrop);
       gl.bindVertexArray(backdropArray);
       gl.uniform2f(backdropAt.uSize, canvas.width, canvas.height);
-      // The glow sits behind the ribbons at rest, and moves to stand behind the star.
-      const starY = 1 - fromTop(STAR.x, STAR.y, STAR.z);
-      gl.uniform3f(backdropAt.uGlow, glow[0] + (0.5 - glow[0]) * settle, glow[1] + (starY - glow[1]) * settle, 1 - 0.4 * settle);
+      // The glow sits behind the ribbons at rest, and moves to stand behind the mark.
+      const markY = 1 - fromTop(MARK.x, MARK.y, MARK.z);
+      gl.uniform3f(backdropAt.uGlow, glow[0] + (0.5 - glow[0]) * settle, glow[1] + (markY - glow[1]) * settle, 1 - 0.4 * settle);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       const count = placeBloom(placeDust(time));
@@ -1475,7 +1652,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
       return quickest;
     },
 
-    starFoot() {
+    markFoot() {
       return foot;
     },
 

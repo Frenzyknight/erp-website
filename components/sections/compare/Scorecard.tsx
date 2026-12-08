@@ -2,7 +2,7 @@
 
 import { useId, useState, type CSSProperties } from "react";
 import { Plus } from "lucide-react";
-import { StarMark } from "@/components/ui/Logo";
+import { LogoMark } from "@/components/ui/Logo";
 import { comparison, type Mark } from "@/lib/content";
 
 const { options, rows } = comparison;
@@ -170,7 +170,7 @@ export function Scorecard() {
           <div aria-hidden className={`lg:hidden ${cols}`}>
             <span />
             <span className="flex flex-col items-center gap-2 px-1 pt-4 pb-3 text-center text-micro font-medium text-white">
-              <StarMark className="size-4 text-blue" />
+              <LogoMark className="size-4" />
               {polaris.short}
             </span>
             {others.map((o) => (
@@ -185,7 +185,7 @@ export function Scorecard() {
           <div aria-hidden className={`max-lg:hidden ${cols}`}>
             <span />
             <div className="px-6 pt-8 pb-7">
-              <StarMark className="size-6 text-blue" />
+              <LogoMark className="size-6 text-white" />
               <p className="mt-4 font-display text-h5 text-white">{polaris.name}</p>
               <p className="mt-1 text-caption text-mist">{polaris.examples}</p>
             </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type CSSProperties } from "react";
-import { StarMark } from "@/components/ui/Logo";
+import { LogoMark } from "@/components/ui/Logo";
 import { comparison, erpCosts } from "@/lib/content";
 
 const { pricing } = comparison;
@@ -102,9 +102,6 @@ export function PricingStructure() {
         <span
           className={`relative flex flex-1 flex-wrap items-center gap-x-3 gap-y-1.5 opacity-0 transition-opacity duration-500 ease-out group-data-[live=true]/view:opacity-100 ${wait}`}
         >
-          <span className={`mono-label transition-colors duration-300 ${on ? "text-sky sm:text-blue" : "text-sky"}`}>
-            {String(n + 1).padStart(2, "0")}
-          </span>
           <span
             className={`flex-1 text-body font-medium transition-colors duration-300 ${
               on ? "text-white sm:text-navy" : "text-white"
@@ -130,7 +127,7 @@ export function PricingStructure() {
     <div className="grid gap-2 lg:gap-3 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
       <div className="flex flex-col rounded-lg bg-navy p-6 md:p-8 lg:p-10" data-tone="dark">
         <p className="flex items-center gap-2.5 text-caption text-mist">
-          <StarMark className="size-4 text-blue" />
+          <LogoMark className="size-4 text-white" />
           {polaris.name}
         </p>
         <h3 className="mt-4 max-w-[28rem] text-h4 text-balance text-white">
@@ -183,7 +180,7 @@ export function PricingStructure() {
                 role="columnheader"
                 className="flex flex-col items-center gap-2 px-1 pt-4 pb-3 text-center text-micro text-white sm:block sm:p-0 sm:text-left sm:text-caption sm:text-navy"
               >
-                <StarMark aria-hidden className="size-4 text-blue sm:hidden" />
+                <LogoMark aria-hidden className="size-4 sm:hidden" />
                 {polaris.short}
               </span>
               <span

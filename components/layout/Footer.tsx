@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
 import { container } from "@/components/ui/Section";
-import { Logo, StarMark } from "@/components/ui/Logo";
+import { Logo, LogoMark } from "@/components/ui/Logo";
 import { company, navLinks, whatsappLink } from "@/lib/content";
 
 /* Each link is padded to a size a thumb can hit, and the lists take that much less space between their rows. */
@@ -39,7 +39,7 @@ export function Footer() {
             <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-[1fr_1fr_1.5fr] lg:col-span-7">
               <nav aria-labelledby="footer-pages">
                 <h2 id="footer-pages" className={heading}>
-                  Pages
+                  Explore
                 </h2>
                 <ul>
                   {navLinks.map((l) => (
@@ -113,7 +113,7 @@ export function Footer() {
                 className="flex shrink-0 items-center gap-[4vw] pr-[4vw] font-display text-[26vw] leading-[1.15] font-normal tracking-[-0.05em] whitespace-nowrap text-navy md:text-[13.5vw]"
               >
                 {company.name}
-                <StarMark className="size-[0.5em] text-blue" />
+                <LogoMark className="size-[0.5em] text-blue" />
               </span>
             ))}
           </div>

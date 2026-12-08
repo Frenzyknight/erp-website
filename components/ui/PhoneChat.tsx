@@ -2,7 +2,7 @@
 
 import { motion, useTransform, type MotionValue } from "motion/react";
 import { CheckCheck } from "lucide-react";
-import { StarMark } from "@/components/ui/Logo";
+import { LogoMark } from "@/components/ui/Logo";
 
 /*
  * An illustrative WhatsApp conversation, abstracted to the site palette: a
@@ -66,7 +66,7 @@ export function PhoneChat({ progress }: { progress: MotionValue<number> }) {
         <div className="overflow-hidden rounded-2xl bg-surface">
           <div className="flex items-center gap-3 bg-navy px-3 pb-4 pt-3 text-white">
             <div className="grid size-10 shrink-0 place-items-center rounded-full bg-white">
-              <StarMark className="size-5 text-blue" />
+              <LogoMark className="size-5 text-blue" />
             </div>
             <div>
               <p className="text-body font-semibold">Sharma Jewellers</p>

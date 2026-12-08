@@ -21,8 +21,11 @@ const strokes = [
   { rest: "top-[16.5px]", open: "-translate-y-[5.25px] -rotate-45" },
 ];
 
-/* What the four-dot button opens: the configurator, then the direct lines. Booking a review has its own button beside it. */
-const moreLinks = [{ href: "/#build", label: "Build your ERP" }];
+/* What the four-dot button opens: Security, the configurator, then the direct lines. Booking a review has its own button beside it. */
+const securityLink = { href: "/custom-erp#security", label: "Security" };
+const moreLinks = [securityLink, { href: "/#build", label: "Build your ERP" }];
+/* The phone has no four-dot button, so Security sits in that menu with the other links. */
+const menuLinks = navLinks.flatMap((link) => (link.href === "/#consulting" ? [securityLink, link] : [link]));
 const directLines = [
   { href: `tel:+${company.phoneE164}`, label: company.phoneDisplay },
   { href: `mailto:${company.email}`, label: company.email },
@@ -230,7 +233,7 @@ export function Nav() {
           >
             <nav aria-label="Menu" className="flex-1 px-page py-6">
               <ul>
-                {navLinks.map((link, i) => (
+                {menuLinks.map((link, i) => (
                   <motion.li
                     key={link.href}
                     initial={{ opacity: 0, y: 28 }}
@@ -251,7 +254,7 @@ export function Nav() {
               <motion.ul
                 initial={{ opacity: 0, y: 28 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.1 + navLinks.length * 0.06, ease: swift }}
+                transition={{ duration: 0.7, delay: 0.1 + menuLinks.length * 0.06, ease: swift }}
                 className="mt-8 space-y-3 text-body text-white/80"
               >
                 {directLines.map((l) => (
