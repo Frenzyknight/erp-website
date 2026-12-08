@@ -27,8 +27,10 @@ const GRACE = { mouse: 120, touch: 260 };
 const FULL = { pixels: 4_200_000, sharp: 2, pace: 60, spare: 10 };
 const PHONE = { ...FULL, pixels: 1_300_000, sharp: 1.5 };
 const LITE = { pixels: 900_000, sharp: 1.5, pace: 30, spare: 20 };
-/* The fewest pixels worth drawing. A device too slow even for these gets one still picture. */
-const FEWEST = 300_000;
+/*
+ * The picture is never drawn with fewer pixels than the screen shows it with, since stretched up it turns
+ * blocky at the edges. A device too slow even for that gets one still picture.
+ */
 const TOO_SLOW = 70;
 /* The room the ring and its caption need, in pixels, to rest clear of the navigation and the headline. */
 const RING_ROOM = 176;
@@ -145,10 +147,12 @@ export function HeroFilm({
     let ringPlaced = false;
     const pointer = { x: 0, y: 0, inside: false, onLink: false };
 
+    const fewest = () => width * height * Math.min(1, window.devicePixelRatio || 1) ** 2;
     const measure = () => {
       width = section.clientWidth;
       height = section.clientHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, limits.sharp, Math.sqrt(budget / (width * height)));
+      const screen = window.devicePixelRatio || 1;
+      const dpr = Math.max(Math.min(1, screen), Math.min(screen, limits.sharp, Math.sqrt(budget / (width * height))));
       scene?.resize(width, height, dpr);
       if (still) scene?.render(20, 0, 0, 0);
 
@@ -190,12 +194,12 @@ export function HeroFilm({
         // Too slow by far for the full picture: it would have to lose most of its pixels to keep its pace.
         if (!lite && took > limits.spare * 2.5) setLite();
         const pixels = canvas.width * canvas.height;
-        if (pixels <= FEWEST * 1.05) {
+        if (pixels <= fewest() * 1.05) {
           if (took > TOO_SLOW) goStill();
           return;
         }
         // The time goes with the number of pixels, near enough.
-        budget = Math.max(FEWEST, Math.min(budget, pixels * (limits.spare / took) * 0.9));
+        budget = Math.max(fewest(), Math.min(budget, pixels * (limits.spare / took) * 0.9));
         measure();
       }
     };
@@ -217,7 +221,7 @@ export function HeroFilm({
       watchFrom = now + 600;
       const pixels = canvas.width * canvas.height;
       if (!lite && slowSpells > 1) setLite();
-      else if (pixels > FEWEST * 1.05) budget = Math.max(FEWEST, pixels * 0.55);
+      else if (pixels > fewest() * 1.05) budget = Math.max(fewest(), pixels * 0.55);
       else if (lite) return goStill();
       measure();
     };

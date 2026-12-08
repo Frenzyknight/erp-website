@@ -767,7 +767,7 @@ void main() {
 /*
  * A matt surface in the palette's blues: the brightness of each point picks
  * a colour from night blue up to sky. The bar of light is a white line along
- * one edge, with a pool of blue spreading from it over the two faces it touches.
+ * one edge, and casts no light on the faces around it.
  */
 const RIBBON_FRAGMENT = `#version 300 es
 precision highp float;
@@ -797,12 +797,11 @@ vec3 blues(float t) {
   return mix(c, vec3(0.553, 0.690, 1.0), smoothstep(0.8, 1.1, t));
 }
 
-/* x is the bar itself, y the longer, fainter reach of its light. Each is given as centre, half length, repeat, strength. */
-vec2 bar(vec4 b) {
+/* A bar is given as centre, half length, repeat, strength. */
+float bar(vec4 b) {
   float d = vAlong - b.x;
   d -= b.z * floor(d / b.z + 0.5);
-  float x = abs(d) / b.y;
-  return b.w * vec2(1.0 - smoothstep(0.5, 1.0, x), exp(-x * x * 0.9));
+  return b.w * (1.0 - smoothstep(0.5, 1.0, abs(d) / b.y));
 }
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -823,11 +822,9 @@ void main() {
   float cut = 0.3 + 0.58 * lit + 0.1 * rim + vFacet;
   vec3 color = blues(mix(loose, cut, vMark));
 
-  vec2 glow = vGain.x * bar(vBarHoop) + vGain.y * bar(vBarStrip) + vGain.z * bar(vBarMark);
+  float glow = vGain.x * bar(vBarHoop) + vGain.y * bar(vBarStrip) + vGain.z * bar(vBarMark);
   float core = 1.0 - smoothstep(0.026, 0.026 + max(fwidth(vEdge) * 1.5, 0.008), vEdge);
-  float pool = exp(-vEdge * 4.0);
-  vec3 shine = glow.x * core * vec3(1.5) + (glow.x * 0.6 + glow.y * 0.3) * pool * vec3(0.4, 0.58, 1.0);
-  shine *= ground * ground;
+  vec3 shine = glow * core * vec3(1.5) * ground * ground;
 
   float haze = 1.0 - exp(-max(range - uFade.x, 0.0) * uFade.y);
   // Along the road, a lane that falls away sinks into the dark under it.
@@ -893,12 +890,12 @@ function compile(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
 }
 
 /**
- * Sets the picture up on `canvas`, in the given look. `lite` is for a slow device: edges are not smoothed and
- * the bloom is thinner. Returns null where WebGL 2 is not available, so the caller can show a still instead.
+ * Sets the picture up on `canvas`, in the given look. `lite` is for a slow device: the bloom is thinner, but
+ * edges are smoothed all the same. Returns null where WebGL 2 is not available, so the caller can show a still instead.
  */
 export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoops", lite = false): HeroScene | null {
   const gl = canvas.getContext("webgl2", {
-    antialias: !lite,
+    antialias: true,
     alpha: false,
     powerPreference: lite ? "default" : "high-performance",
   });
@@ -1393,12 +1390,13 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
 
   /*
    * Bloom: a string of soft discs along each bar that is in view. Returns how many discs it placed.
-   * The discs lie over one another, which is costly to draw, so a slow device gets fewer of them, each brighter.
+   * The discs lie over one another, which is costly to draw, so they are kept small and faint, close to the bar,
+   * and a slow device gets fewer of them, each brighter.
    */
   const FULL_BLOOM = 9;
   let samples = lite ? 6 : FULL_BLOOM;
   function placeBloom(count: number) {
-    const each = (FULL_BLOOM / samples) * 0.1;
+    const each = (FULL_BLOOM / samples) * 0.06;
     for (let i = 0; i < RIBBONS; i++) {
       for (let s = 0; s < 3; s++) {
         const b = (s * RIBBONS + i) * 4;
@@ -1422,7 +1420,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
               edges[e] + (edges[e + 3] - edges[e]) * part,
               edges[e + 1] + (edges[e + 4] - edges[e + 1]) * part,
               edges[e + 2] + (edges[e + 5] - edges[e + 2]) * part,
-              0.7,
+              0.4,
               strength * (1 - reach * reach * 0.6) * each,
               0.62,
               4.5,
