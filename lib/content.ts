@@ -1,7 +1,7 @@
 export const company = {
   name: "Polaris Consulting",
   tagline: "Consulting for a Better Tomorrow",
-  email: "polarisconsulting05@gmail.com",
+  email: "info@polarisqti.com",
   phoneDisplay: "+91 97278 34759",
   phoneE164: "919727834759",
 };
@@ -12,8 +12,8 @@ export const whatsappLink = (text?: string) =>
 export const navLinks = [
   { href: "/custom-erp", label: "Custom ERP" },
   { href: "/crm-agent", label: "CRM Agent" },
-  { href: "/custom-erp#pricing", label: "Pricing" },
   { href: "/#consulting", label: "Consulting" },
+  { href: "/custom-erp#pricing", label: "Pricing" },
 ];
 
 /* A sentence between a pair of ** is the one to stress: the rest of the paragraph is set back a little from it. */
@@ -233,28 +233,41 @@ export const comparison = {
 };
 
 /*
- * Each figure is what another company reported after an ERP project, not a
- * Polaris result, so it is always shown with where it comes from. The PwC
- * figures are from its case study of Ramkrishna Forgings; the planning figure
- * is from a survey of NetSuite's distribution customers, published by NetSuite.
- * The purchasing figure is SAP's 2019 case study of Deloitte LLP. The amount
- * is stated there, not in Deloitte's own one-page summary of the project.
+ * Each figure is what another company reported, not a Polaris result, so it is
+ * always shown with where it comes from. Lower costs cites two McKinsey
+ * findings: a median inventory improvement among companies using advanced
+ * planning systems, and annual savings from digital procurement. The
+ * planning-cycle figure is from a survey of NetSuite's distribution customers,
+ * published by NetSuite. The PwC figures are from its case study of
+ * Ramkrishna Forgings.
  */
 const pwcCaseStudy = {
   source: "PwC case study",
   href: "https://www.pwc.in/case-studies/from-system-downtime-to-digital-excellence-an-end-to-end-erp-transformation.html",
 };
 
+const mckinseyResearch = "McKinsey research";
+
 export const erpBenefits = [
   {
     title: "Lower costs",
     body: "Less rework, tighter stock and controlled purchasing.",
-    stat: {
-      value: "£10M+",
-      label: "annual UK procurement savings",
-      source: "SAP case study",
-      href: "https://cdn.featuredcustomers.com/CustomerCaseStudy.document/Deloitte_BTS.pdf",
-    },
+    stats: [
+      {
+        value: "11-15%",
+        label: "lower inventory with integrated planning",
+        source: mckinseyResearch,
+        href: "https://www.mckinsey.com/capabilities/quantumblack/our-insights/reinventing-business-planning-with-agentic-ai",
+      },
+      {
+        value: "Up to 10%",
+        label: "procurement savings from digital purchasing",
+        source: mckinseyResearch,
+        href: "https://www.mckinsey.com/business-functions/operations/our-insights/shifting-the-dial-in-procurement",
+      },
+    ],
+    footnote:
+      "Sources: McKinsey analysis of ~100 companies using advanced planning systems (median inventory improvement); McKinsey research on digital procurement (annual savings range). Individual results vary.",
   },
   {
     title: "Faster operations",

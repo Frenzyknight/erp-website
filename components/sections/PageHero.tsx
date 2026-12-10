@@ -53,7 +53,7 @@ export function PageHero({
             <Eyebrow onDark>{label}</Eyebrow>
           </Reveal>
           <h1 className="max-w-[13em] text-h1 text-balance">
-            <SplitText text={title} accent={accent} accentClass="text-sky" />
+            <SplitText text={title} accent={accent} accentClass="text-highlight" />
           </h1>
         </div>
 

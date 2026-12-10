@@ -5,7 +5,7 @@ import { Logo, LogoMark } from "@/components/ui/Logo";
 import { company, navLinks, whatsappLink } from "@/lib/content";
 
 /* Each link is padded to a size a thumb can hit, and the lists take that much less space between their rows. */
-const link = "inline-block py-2 text-body text-white transition-colors duration-200 ease-out hover:text-sky md:py-1.5";
+const link = "inline-block py-2 text-body text-white transition-colors duration-200 ease-out hover:text-highlight md:py-1.5";
 const heading = "mb-3 text-caption font-medium text-white/55 md:mb-4";
 const finePrint = "text-sub text-white/55";
 

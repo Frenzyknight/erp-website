@@ -24,8 +24,8 @@ const strokes = [
 /* What the four-dot button opens: Security, the configurator, then the direct lines. Booking a review has its own button beside it. */
 const securityLink = { href: "/custom-erp#security", label: "Security" };
 const moreLinks = [securityLink, { href: "/#build", label: "Build your ERP" }];
-/* The phone has no four-dot button, so Security sits in that menu with the other links. */
-const menuLinks = navLinks.flatMap((link) => (link.href === "/#consulting" ? [securityLink, link] : [link]));
+/* The phone has no four-dot button, so Security sits last in that menu. */
+const menuLinks = [...navLinks, securityLink];
 const directLines = [
   { href: `tel:+${company.phoneE164}`, label: company.phoneDisplay },
   { href: `mailto:${company.email}`, label: company.email },
@@ -244,7 +244,7 @@ export function Nav() {
                     <Link
                       href={link.href}
                       onClick={close}
-                      className="block py-4 font-display text-h3 text-white transition-colors duration-200 hover:text-sky"
+                      className="block py-4 font-display text-h3 text-white transition-colors duration-200 hover:text-highlight"
                     >
                       {link.label}
                     </Link>

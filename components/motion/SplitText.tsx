@@ -29,7 +29,7 @@ function splitWords(text: string, accent?: string) {
 export function SplitText({
   text,
   accent,
-  accentClass = "text-blue",
+  accentClass = "text-highlight-ink",
 }: {
   text: string;
   accent?: string;

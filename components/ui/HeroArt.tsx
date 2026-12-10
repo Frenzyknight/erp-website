@@ -1,8 +1,8 @@
 /*
- * The picture behind the headline: broad folds of blue rising out of the
- * dark from the lower right, each lit along its crest. It is drawn, not a
- * photograph, so it stays sharp at any size and takes its colours from the
- * palette. The left and top stay dark, where the logo and the headline sit.
+ * The picture behind the headline: broad folds rising out of the dark from
+ * the lower right, each lit along its crest. The crests take the accent, the
+ * same colour as the buttons, and fall off into night. The left and top stay
+ * dark, where the logo and the headline sit.
  */
 
 /* Each fold: the crest it is cut along, and the line its light falls off across (from the crest, into the fold). */
@@ -12,12 +12,12 @@ const folds = [
     crest: "M-60 905 C 240 850 600 640 1060 215",
     fall: { x1: 560, y1: 610, x2: 760, y2: 960 },
     stops: [
-      { at: 0, color: "#3f6dff" },
-      { at: 0.03, color: "#2b5cf0" },
-      { at: 0.1, color: "#1c46ba" },
-      { at: 0.25, color: "#122f7a" },
-      { at: 0.6, color: "#0b1f50" },
-      { at: 1, color: "#081737" },
+      { at: 0, color: "var(--color-sky)" },
+      { at: 0.03, color: "var(--color-blue)" },
+      { at: 0.1, color: "color-mix(in srgb, var(--color-blue) 55%, var(--color-night))" },
+      { at: 0.25, color: "color-mix(in srgb, var(--color-blue) 28%, var(--color-night))" },
+      { at: 0.6, color: "color-mix(in srgb, var(--color-blue) 12%, var(--color-night))" },
+      { at: 1, color: "var(--color-night)" },
     ],
   },
   {
@@ -25,11 +25,11 @@ const folds = [
     crest: "M250 1060 C 470 900 760 730 1060 520",
     fall: { x1: 700, y1: 760, x2: 830, y2: 1010 },
     stops: [
-      { at: 0, color: "#5a83ff" },
-      { at: 0.05, color: "#2f60f3" },
-      { at: 0.14, color: "#1d48c0" },
-      { at: 0.36, color: "#133384" },
-      { at: 1, color: "#0c2259" },
+      { at: 0, color: "var(--color-sky)" },
+      { at: 0.05, color: "var(--color-blue)" },
+      { at: 0.14, color: "color-mix(in srgb, var(--color-blue) 58%, var(--color-night))" },
+      { at: 0.36, color: "color-mix(in srgb, var(--color-blue) 30%, var(--color-night))" },
+      { at: 1, color: "color-mix(in srgb, var(--color-blue) 16%, var(--color-night))" },
     ],
   },
   {
@@ -37,9 +37,9 @@ const folds = [
     crest: "M600 1060 C 740 960 900 860 1060 780",
     fall: { x1: 850, y1: 890, x2: 920, y2: 1040 },
     stops: [
-      { at: 0, color: "#86a7ff" },
-      { at: 0.1, color: "#3a69f5" },
-      { at: 1, color: "#1a40ae" },
+      { at: 0, color: "var(--color-sky)" },
+      { at: 0.1, color: "var(--color-blue)" },
+      { at: 1, color: "color-mix(in srgb, var(--color-blue) 48%, var(--color-night))" },
     ],
   },
 ];
@@ -50,8 +50,8 @@ export function HeroArt({ className = "" }: { className?: string }) {
       <defs>
         <linearGradient id="art-base" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="var(--color-night)" />
-          <stop offset="0.55" stopColor="#081a3d" />
-          <stop offset="1" stopColor="#0d2660" />
+          <stop offset="0.55" stopColor="color-mix(in srgb, var(--color-blue) 18%, var(--color-night))" />
+          <stop offset="1" stopColor="color-mix(in srgb, var(--color-blue) 28%, var(--color-night))" />
         </linearGradient>
         <radialGradient id="art-glow" cx="0.78" cy="0.42" r="0.6">
           <stop offset="0" stopColor="var(--color-blue)" stopOpacity="0.34" />

@@ -5,7 +5,7 @@ import { SplitText } from "@/components/motion/SplitText";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { company, whatsappLink } from "@/lib/content";
 
-/** A row between hairlines. On hover it turns sky and its arrow turns from diagonal to level. */
+/** A row between hairlines. On hover it turns the highlight colour and its arrow turns from diagonal to level. */
 function ContactLink({
   href,
   icon: Icon,
@@ -21,9 +21,9 @@ function ContactLink({
     <a
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="group flex items-center gap-4 border-b border-white/15 py-4 text-white transition-colors duration-200 ease-out hover:text-sky"
+      className="group flex items-center gap-4 border-b border-white/15 py-4 text-white transition-colors duration-200 ease-out hover:text-highlight"
     >
-      <Icon aria-hidden className="size-5 shrink-0 text-sky" strokeWidth={1.5} />
+      <Icon aria-hidden className="size-5 shrink-0 text-highlight" strokeWidth={1.5} />
       {/* The email address may break anywhere where the column is narrow. */}
       <span className="min-w-0 flex-1 text-md wrap-anywhere">{children}</span>
       <ArrowRight
@@ -63,7 +63,7 @@ export function Contact({
       <div className={columns}>
         <div className="flex flex-col items-start gap-6 lg:col-span-5">
           <h2 id="contact-title" className="text-h3 text-balance text-white">
-            <SplitText text={title} accent={accent} accentClass="text-sky" />
+            <SplitText text={title} accent={accent} accentClass="text-highlight" />
           </h2>
           <Reveal>
             <p className="max-w-[30rem] text-lead text-pretty text-white/70">{body}</p>

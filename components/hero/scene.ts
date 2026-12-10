@@ -704,22 +704,24 @@ void main() {
   gl_Position = vec4(aCorner, 1.0, 1.0);
 }`;
 
-/* Night blue, lifted by one soft glow, under a sparse grid of dots and a little grain. */
+/* Night, lifted by one soft glow in the accent, under a sparse grid of dots and a little grain. */
 const BACKDROP_FRAGMENT = `#version 300 es
 precision highp float;
 in vec2 vAt;
 uniform vec2 uSize;
 uniform vec3 uGlow;
+uniform vec3 uAccent;
+uniform vec3 uAccentLight;
 out vec4 outColor;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
   vec2 from = (vAt - uGlow.xy) * vec2(uSize.x / uSize.y, 1.0);
   float glow = exp(-dot(from, from) * 2.6) * uGlow.z;
   vec3 color = mix(vec3(0.016, 0.043, 0.094), vec3(0.027, 0.075, 0.176), vAt.x * 0.6 + (1.0 - vAt.y) * 0.25);
-  color += vec3(0.055, 0.14, 0.42) * glow;
+  color += mix(vec3(0.016, 0.043, 0.094), uAccent, 0.4) * glow;
   float unit = max(1.0, uSize.y / 900.0);
   vec2 cell = mod(gl_FragCoord.xy, 40.0 * unit) - 1.5 * unit;
-  color += vec3(0.5, 0.62, 1.0) * 0.1 * (1.0 - smoothstep(0.6 * unit, 1.6 * unit, length(cell)));
+  color += uAccentLight * 0.1 * (1.0 - smoothstep(0.6 * unit, 1.6 * unit, length(cell)));
   color += (hash(gl_FragCoord.xy) - 0.5) * 0.014;
   outColor = vec4(color, 1.0);
 }`;
@@ -765,9 +767,10 @@ void main() {
 }`;
 
 /*
- * A matt surface in the palette's blues: the brightness of each point picks
- * a colour from night blue up to sky. The bar of light is a white line along
- * one edge, and casts no light on the faces around it.
+ * A matt surface. The brightness of each point picks a colour from night up
+ * to the accent: the dark end stays night, and the bright end is the button
+ * colour and its lighter shade. The bar of light is a white line along one
+ * edge, and casts no light on the faces around it.
  */
 const RIBBON_FRAGMENT = `#version 300 es
 precision highp float;
@@ -788,13 +791,16 @@ uniform vec3 uHaze;
 uniform vec2 uFade;
 uniform float uGround;
 uniform float uSink;
+uniform vec3 uAccent;
+uniform vec3 uAccentLight;
 out vec4 outColor;
 
 vec3 blues(float t) {
   vec3 c = mix(vec3(0.020, 0.055, 0.118), vec3(0.043, 0.122, 0.314), smoothstep(0.0, 0.3, t));
-  c = mix(c, vec3(0.110, 0.275, 0.729), smoothstep(0.3, 0.58, t));
-  c = mix(c, vec3(0.169, 0.361, 0.941), smoothstep(0.58, 0.8, t));
-  return mix(c, vec3(0.553, 0.690, 1.0), smoothstep(0.8, 1.1, t));
+  vec3 mid = mix(vec3(0.043, 0.122, 0.314), uAccent, 0.62);
+  c = mix(c, mid, smoothstep(0.3, 0.58, t));
+  c = mix(c, uAccent, smoothstep(0.58, 0.8, t));
+  return mix(c, uAccentLight, smoothstep(0.8, 1.1, t));
 }
 
 /* A bar is given as centre, half length, repeat, strength. */
@@ -908,9 +914,40 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
 
   const uniforms = <T extends string>(program: WebGLProgram, names: T[]) =>
     Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(program, n)])) as Record<T, WebGLUniformLocation | null>;
-  const backdropAt = uniforms(backdrop, ["uSize", "uGlow"]);
-  const ribbonAt = uniforms(ribbon, ["uCamera", "uBars", "uMix", "uTone", "uEye", "uKey", "uHaze", "uFade", "uGround", "uSink"]);
+  const backdropAt = uniforms(backdrop, ["uSize", "uGlow", "uAccent", "uAccentLight"]);
+  const ribbonAt = uniforms(ribbon, [
+    "uCamera",
+    "uBars",
+    "uMix",
+    "uTone",
+    "uEye",
+    "uKey",
+    "uHaze",
+    "uFade",
+    "uGround",
+    "uSink",
+    "uAccent",
+    "uAccentLight",
+  ]);
   const spriteAt = uniforms(sprite, ["uView", "uLens"]);
+
+  /* The bright end of the ribbons. Night stays night; these two follow the button colour and the light shade used on navy. */
+  const accent: [number, number, number] = [194 / 255, 65 / 255, 58 / 255];
+  const accentLight: [number, number, number] = [1, 139 / 255, 132 / 255];
+  const readAccent = (name: string, into: [number, number, number]) => {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const match = /^#([0-9a-f]{6})$/i.exec(raw);
+    if (!match) return;
+    const bits = parseInt(match[1], 16);
+    into[0] = ((bits >> 16) & 255) / 255;
+    into[1] = ((bits >> 8) & 255) / 255;
+    into[2] = (bits & 255) / 255;
+  };
+  const syncAccent = () => {
+    readAccent("--color-blue", accent);
+    readAccent("--color-sky", accentLight);
+  };
+  syncAccent();
 
   const { shapes, shot: opening, glow, fit, trail } = LOOKS[look];
   const all = shapes();
@@ -1376,15 +1413,16 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
     }
   }
 
-  function placeSprite(at: number, x: number, y: number, z: number, size: number, bright: number, green: number, fall: number) {
+  function placeSprite(at: number, x: number, y: number, z: number, size: number, bright: number, _green: number, fall: number) {
     const o = at * SPRITE;
     sprites[o] = x;
     sprites[o + 1] = y;
     sprites[o + 2] = z;
     sprites[o + 3] = size;
-    sprites[o + 4] = 0.45 * bright;
-    sprites[o + 5] = green * bright;
-    sprites[o + 6] = bright;
+    // The bloom used to be a fixed blue. It takes the light accent, the same colour as text on navy.
+    sprites[o + 4] = accentLight[0] * bright;
+    sprites[o + 5] = accentLight[1] * bright;
+    sprites[o + 6] = accentLight[2] * bright;
     sprites[o + 7] = fall;
   }
 
@@ -1611,6 +1649,8 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
       gl.uniform1f(ribbonAt.uGround, 1 - ease(film / 0.5) * stay);
       // The dark under the road is there only while there is a road.
       gl.uniform1f(ribbonAt.uSink, trail ? 0 : ease((film - TRAVEL.dark[0]) / (TRAVEL.dark[1] - TRAVEL.dark[0])) * stay);
+      gl.uniform3f(ribbonAt.uAccent, accent[0], accent[1], accent[2]);
+      gl.uniform3f(ribbonAt.uAccentLight, accentLight[0], accentLight[1], accentLight[2]);
       gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
 
       // The backdrop fills what the ribbons have left, so no part of the screen is shaded twice.
@@ -1621,6 +1661,8 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
       // The glow sits behind the ribbons at rest, and moves to stand behind the mark.
       const markY = 1 - fromTop(MARK.x, MARK.y, MARK.z);
       gl.uniform3f(backdropAt.uGlow, glow[0] + (0.5 - glow[0]) * settle, glow[1] + (markY - glow[1]) * settle, 1 - 0.4 * settle);
+      gl.uniform3f(backdropAt.uAccent, accent[0], accent[1], accent[2]);
+      gl.uniform3f(backdropAt.uAccentLight, accentLight[0], accentLight[1], accentLight[2]);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       const count = placeBloom(placeDust(time));

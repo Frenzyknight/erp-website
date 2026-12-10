@@ -14,14 +14,16 @@
   /*
    * Palette: the Polaris colours, each in a fixed role.
    * "navy" is the canvas: the page itself is navy, and the light sections sit
-   * on it as rounded sheets. "blue" is the single accent: the main button,
-   * the hero's highlighted phrase, progress and active states. On navy, "sky"
-   * stands in for blue wherever it is text, so
-   * it stays legible, and "mist" is the muted text. "night" is one step deeper
-   * than navy, for the hero artwork. The neutrals are tinted towards blue:
-   * "surface" for the quiet sheet and cards, "line" for dividers and the
-   * stronger panels, "faint" for text that is deliberately set back, at large
-   * sizes only. "danger" is for errors.
+   * on it as rounded sheets. "blue" is the strong accent: buttons, icons, text
+   * on white, progress and active states. "sky" is the same accent, light
+   * enough for navy. "highlight" is sky and "highlight-ink" is blue, so a
+   * phrase and a button stay one colour.
+   * "blue-deep" is that accent darkened, for a button under the pointer.
+   * "mist" is the muted text. "night" is one step deeper than navy, for the
+   * hero artwork. "tint" is a pale wash of the accent. The other neutrals
+   * stay: "surface" for the quiet sheet and cards, "line" for dividers and
+   * the stronger panels, "faint" for text that is deliberately set back, at
+   * large sizes only. "danger" is for errors.
    */
   --color-ink: #0b1b2e;
   --color-navy: #0b1f3a;
@@ -32,10 +34,14 @@
   --color-mist: #b4c2d6;
   --color-line: #e1e7ef;
   --color-surface: #f5f7fb;
-  --color-tint: #ecf1fe;
-  --color-blue: #2b5cf0;
-  --color-blue-deep: #1e46c7;
-  --color-sky: #8db0ff;
+  /* A pale wash of the accent. */
+  --color-tint: color-mix(in srgb, var(--color-blue) 9%, white);
+  /* Coral. "blue" is the strong shade; "sky" is the light one. "blue-deep" darkens for a button under the pointer. */
+  --color-blue: #c2413a;
+  --color-blue-deep: color-mix(in srgb, var(--color-blue) 72%, black);
+  --color-sky: #ff8b84;
+  --color-highlight: #ff8b84;
+  --color-highlight-ink: #c2413a;
   --color-danger: #b42318;
   --color-danger-tint: #fdeceb;
 

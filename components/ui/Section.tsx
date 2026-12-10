@@ -97,7 +97,7 @@ export function SectionHeader({
       id={id}
       className={`text-balance ${size === "h2" ? "text-h2" : "text-h3"} ${onDark ? "text-white" : "text-navy"}`}
     >
-      <SplitText text={title} accent={accent} accentClass={onDark ? "text-sky" : "text-blue"} />
+      <SplitText text={title} accent={accent} accentClass={onDark ? "text-highlight" : "text-highlight-ink"} />
     </h2>
   );
   const eyebrow = label && (

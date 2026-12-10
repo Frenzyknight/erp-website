@@ -131,7 +131,7 @@ export function PricingStructure() {
           {polaris.name}
         </p>
         <h3 className="mt-4 max-w-[28rem] text-h4 text-balance text-white">
-          No per-user fees. <span className="text-sky">No surprises.</span>
+          No per-user fees. <span className="text-highlight">No surprises.</span>
         </h3>
 
         <div className="mt-6 grid gap-y-6 sm:mt-8 sm:gap-y-8 md:mt-10 md:mb-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">

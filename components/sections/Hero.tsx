@@ -25,7 +25,7 @@ export function Hero() {
             <SplitText
               text={"Custom ERP built\naround the way\nyou already work."}
               accent="already work."
-              accentClass="text-sky"
+              accentClass="text-highlight"
             />
           </h1>
         </div>

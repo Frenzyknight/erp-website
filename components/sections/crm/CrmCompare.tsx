@@ -72,7 +72,7 @@ export function CrmCompare() {
                   const Icon = reasonIcons[i];
                   return (
                     <li key={o} className="flex gap-4">
-                      <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.06] text-sky">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.06] text-highlight">
                         <Icon aria-hidden className="size-4.5" strokeWidth={1.5} />
                       </span>
                       <p className="text-body text-pretty text-white">{o}</p>

@@ -38,7 +38,7 @@ function Request({ stops, after, passes = false }: { stops: number; after: numbe
       <span
         style={{ "--to": to, animationDelay: `${after}s` } as CSSProperties}
         className={`absolute -top-1 -left-1 size-2 animate-art-request rounded-full ${
-          passes ? "bg-sky shadow-[0_0_10px_2px_rgb(141_176_255/0.6)]" : "bg-white/60"
+          passes ? "bg-sky shadow-[0_0_10px_2px_color-mix(in_srgb,var(--color-sky)_60%,transparent)]" : "bg-white/60"
         }`}
       />
       <span
@@ -79,7 +79,7 @@ function Ring({
         e.stopPropagation();
         onPick(n);
       }}
-      className="relative cursor-pointer rounded-lg border border-white/15 px-3 pt-10 pb-3 transition-[border-color,box-shadow] duration-300 ease-out data-[on=false]:[&:hover:not(:has([data-ring]:hover))]:border-white/45 data-[on=true]:border-sky data-[on=true]:shadow-[0_0_0_4px_rgb(141_176_255/0.14)] sm:px-5 sm:pb-5 lg:max-xl:px-3 lg:max-xl:pb-3"
+      className="relative cursor-pointer rounded-lg border border-white/15 px-3 pt-10 pb-3 transition-[border-color,box-shadow] duration-300 ease-out data-[on=false]:[&:hover:not(:has([data-ring]:hover))]:border-white/45 data-[on=true]:border-sky data-[on=true]:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-sky)_14%,transparent)] sm:px-5 sm:pb-5 lg:max-xl:px-3 lg:max-xl:pb-3"
     >
       {/* The name covers the edge behind it with a patch of the panel's own navy. */}
       <span
