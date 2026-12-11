@@ -932,8 +932,8 @@ export function createHeroScene(canvas: HTMLCanvasElement, look: HeroLook = "hoo
   const spriteAt = uniforms(sprite, ["uView", "uLens"]);
 
   /* The bright end of the ribbons. Night stays night; these two follow the button colour and the light shade used on navy. */
-  const accent: [number, number, number] = [194 / 255, 65 / 255, 58 / 255];
-  const accentLight: [number, number, number] = [1, 139 / 255, 132 / 255];
+  const accent: [number, number, number] = [43 / 255, 92 / 255, 240 / 255];
+  const accentLight: [number, number, number] = [141 / 255, 176 / 255, 1];
   const readAccent = (name: string, into: [number, number, number]) => {
     const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     const match = /^#([0-9a-f]{6})$/i.exec(raw);

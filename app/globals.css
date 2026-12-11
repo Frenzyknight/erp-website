@@ -34,14 +34,12 @@
   --color-mist: #b4c2d6;
   --color-line: #e1e7ef;
   --color-surface: #f5f7fb;
-  /* A pale wash of the accent. */
-  --color-tint: color-mix(in srgb, var(--color-blue) 9%, white);
-  /* Coral. "blue" is the strong shade; "sky" is the light one. "blue-deep" darkens for a button under the pointer. */
-  --color-blue: #c2413a;
-  --color-blue-deep: color-mix(in srgb, var(--color-blue) 72%, black);
-  --color-sky: #ff8b84;
-  --color-highlight: #ff8b84;
-  --color-highlight-ink: #c2413a;
+  --color-tint: #ecf1fe;
+  --color-blue: #2b5cf0;
+  --color-blue-deep: #1e46c7;
+  --color-sky: #8db0ff;
+  --color-highlight: #8db0ff;
+  --color-highlight-ink: #2b5cf0;
   --color-danger: #b42318;
   --color-danger-tint: #fdeceb;
 
