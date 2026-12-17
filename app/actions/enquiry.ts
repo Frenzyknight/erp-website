@@ -61,7 +61,7 @@ export async function submitEnquiry(_prev: EnquiryState, formData: FormData): Pr
   }
 
   const lead = parsed.data;
-  const { html, text } = renderEnquiryEmail({
+  const { html, text, attachments } = renderEnquiryEmail({
     name: lead.name,
     company: lead.company,
     phone: lead.phone,
@@ -96,6 +96,7 @@ export async function submitEnquiry(_prev: EnquiryState, formData: FormData): Pr
       subject: `New enquiry: ${lead.company} (${interestLabel[lead.interest]})`.replace(/[\r\n]+/g, " "),
       html,
       text,
+      attachments,
     });
     if (error) throw new Error(error.message);
     return { status: "success" };

@@ -1,4 +1,5 @@
 import { company } from "@/lib/content";
+import { LOGO_CID, LOGO_PNG_BASE64 } from "@/lib/email/logo";
 
 export type EnquiryEmailInput = {
   name: string;
@@ -10,17 +11,10 @@ export type EnquiryEmailInput = {
   blueprint?: string;
 };
 
-const font = "'Inter',Arial,sans-serif";
-const labelCell =
-  "padding:8px 16px;color:#526277;font-family:" + font + ";font-size:12px;line-height:18px;vertical-align:top;";
-const valueCell =
-  "padding:8px 16px;color:#0b1b2e;font-family:" + font + ";font-size:13px;font-weight:600;line-height:18px;vertical-align:top;overflow-wrap:anywhere;";
-const valueCellMuted =
-  "padding:8px 16px;color:#46566b;font-family:" + font + ";font-size:13px;line-height:18px;vertical-align:top;overflow-wrap:anywhere;";
-const sectionDivider =
-  "padding:10px 16px 6px;border-top:1px solid #e1e7ef;background:#f5f7fb;color:#46566b;font-family:" +
-  font +
-  ";font-size:10px;font-weight:700;letter-spacing:1.3px;line-height:15px;";
+const font = "Inter,'Segoe UI',Helvetica,Arial,sans-serif";
+const display = "'Hanken Grotesk','Segoe UI',Helvetica,Arial,sans-serif";
+const cell = `padding:11px 0;border-top:1px solid #e1e7ef;font-family:${font};font-size:14px;line-height:21px;vertical-align:top;`;
+const link = "color:#2b5cf0;text-decoration:none;";
 
 const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (character) => {
@@ -55,46 +49,39 @@ export function formatEnquiryCopyText(input: EnquiryEmailInput, receivedAt?: str
     `Company: ${input.company}`,
     `Email: ${input.email}`,
     `Phone: ${input.phone}`,
+    input.message?.trim() ? "\nMessage:\n" + input.message.trim() : "",
     input.blueprint?.trim() ? "\nERP blueprint:\n" + input.blueprint.trim() : "",
   ]
     .filter(Boolean)
     .join("\n");
 }
 
+function detailRow(label: string, valueHtml: string) {
+  return `
+    <tr>
+      <td width="116" style="${cell}color:#526277;padding-right:12px;">${escapeHtml(label)}</td>
+      <td style="${cell}color:#0b1b2e;font-weight:600;word-break:break-word;">${valueHtml}</td>
+    </tr>`;
+}
+
 function blueprintRows(blueprint: string) {
-  const lines = blueprint
-    .trim()
+  return blueprint
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter(Boolean);
-
-  if (lines.length === 0) return "";
-
-  return lines
-    .map((line, index) => {
+    .filter(Boolean)
+    .map((line) => {
       const colon = line.indexOf(":");
       const label = colon === -1 ? "Detail" : line.slice(0, colon).trim();
-      const value = colon === -1 ? line : line.slice(colon + 1).trim();
-      const labelPadding = index === 0 ? "padding:12px 16px 8px;" : "padding:8px 16px;";
-      const valuePadding = index === 0 ? "padding:12px 16px 8px;" : "padding:8px 16px;";
-      return `
-    <tr>
-      <td width="118" style="${labelCell}${labelPadding}">${escapeHtml(label)}</td>
-      <td style="${valueCell}${valuePadding}">${lineBreaks(value)}</td>
-    </tr>`;
+      return detailRow(label, escapeHtml(colon === -1 ? line : line.slice(colon + 1).trim()));
     })
     .join("");
 }
 
-function detailRow(label: string, valueHtml: string, options?: { muted?: boolean; first?: boolean }) {
-  const pad = options?.first ? "padding:13px 16px 8px;" : "padding:8px 16px;";
-  const valueStyle = options?.muted ? valueCellMuted : valueCell;
-  return `
-    <tr>
-      <td width="118" style="${labelCell}${pad}">${escapeHtml(label)}</td>
-      <td style="${valueStyle}${pad}">${valueHtml}</td>
-    </tr>`;
-}
+const heading = (title: string) =>
+  `<h2 style="margin:0 0 10px;color:#0b1f3a;font-family:${display};font-size:19px;font-weight:500;line-height:25px;">${title}</h2>`;
+
+const button = (href: string, label: string, primary: boolean) =>
+  `<a class="btn" href="${href}" style="display:inline-block;margin:0 8px 8px 0;padding:12px 20px;border:1px solid ${primary ? "#2b5cf0" : "#c5d4f7"};border-radius:7px;background:${primary ? "#2b5cf0" : "#ffffff"};color:${primary ? "#ffffff" : "#1e46c7"};font-family:${font};font-size:14px;font-weight:600;line-height:19px;text-decoration:none;">${label}</a>`;
 
 /** Branded, email-client-friendly HTML and plain-text versions of a website enquiry. */
 export function renderEnquiryEmail(input: EnquiryEmailInput) {
@@ -105,20 +92,8 @@ export function renderEnquiryEmail(input: EnquiryEmailInput) {
   const interest = escapeHtml(input.interest);
   const receivedAt = formatReceivedAt();
   const safePhoneLink = input.phone.replace(/[^+\d]/g, "");
-  const copyText = formatEnquiryCopyText(input, receivedAt);
-  const copyHref = `data:text/plain;charset=utf-8,${encodeURIComponent(copyText)}`;
-
-  const messageHtml = input.message?.trim()
-    ? lineBreaks(input.message.trim())
-    : "<span style=\"color:#526277;\">No additional message was provided.</span>";
-
-  const blueprintSection = input.blueprint?.trim()
-    ? `
-    <tr>
-      <td colspan="2" style="${sectionDivider}">ERP BLUEPRINT</td>
-    </tr>
-    ${blueprintRows(input.blueprint)}`
-    : "";
+  const message = input.message?.trim();
+  const blueprint = input.blueprint?.trim();
 
   const html = `<!doctype html>
 <html lang="en">
@@ -128,96 +103,55 @@ export function renderEnquiryEmail(input: EnquiryEmailInput) {
     <meta name="color-scheme" content="light" />
     <title>New website enquiry | ${escapeHtml(company.name)}</title>
     <style>
-      @import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
-      @media only screen and (max-width: 600px) {
-        .email-shell { width:100% !important; }
-        .email-content { padding-left:22px !important;padding-right:22px !important; }
-        .email-footer { padding-left:22px !important;padding-right:22px !important; }
-        .email-title { font-size:29px !important;line-height:35px !important; }
+      @import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500&family=Inter:wght@400;600&display=swap');
+      @media only screen and (max-width:600px) {
+        .pad { padding-left:22px !important;padding-right:22px !important; }
+        .title { font-size:30px !important;line-height:36px !important; }
+        .btn { display:block !important;margin-right:0 !important;text-align:center !important; }
       }
     </style>
   </head>
-  <body style="margin:0;padding:0;background:#f5f7fb;color:#0b1b2e;font-family:${font};-webkit-font-smoothing:antialiased;">
-    <div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
-      New enquiry from ${name} at ${business} — ${interest}.
-    </div>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:#f5f7fb;">
+  <body style="margin:0;padding:0;background:#0b1f3a;">
+    <div style="display:none;max-height:0;overflow:hidden;">${name} from ${business} is asking about ${interest}.</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0b1f3a" style="background:#0b1f3a;">
       <tr>
-        <td align="center" style="padding:32px 14px;">
-          <table role="presentation" class="email-shell" width="620" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:620px;border:1px solid #e1e7ef;border-radius:12px;overflow:hidden;background:#ffffff;">
+        <td align="center" style="padding:28px 12px;">
+          <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
             <tr>
-              <td style="padding:25px 32px;background:#0b1f3a;">
+              <td class="pad" style="padding:0 32px 24px;">
+                <img src="cid:${LOGO_CID}" width="184" height="24" alt="${escapeHtml(company.name)}" style="display:block;border:0;color:#ffffff;font-family:${display};font-size:18px;" />
+              </td>
+            </tr>
+            <tr>
+              <td class="pad" bgcolor="#ffffff" style="padding:36px 32px 28px;background:#ffffff;border-radius:20px;">
+                <p style="margin:0 0 8px;color:#2b5cf0;font-family:${font};font-size:14px;font-weight:600;line-height:20px;">New enquiry: ${interest}</p>
+                <h1 class="title" style="margin:0;color:#0b1f3a;font-family:${display};font-size:38px;font-weight:300;letter-spacing:-1px;line-height:44px;">${name}<br />from ${business}</h1>
+                <p style="margin:12px 0 24px;color:#526277;font-family:${font};font-size:13px;line-height:20px;">Received ${escapeHtml(receivedAt)} IST</p>
+                ${button(`mailto:${email}`, "Reply by email", true)}
+                ${
+                  message
+                    ? `<div style="margin:20px 0 0;padding:20px;border-radius:10px;background:#ecf1fe;color:#0b1b2e;font-family:${font};font-size:15px;line-height:24px;word-break:break-word;">${lineBreaks(message)}</div>`
+                    : ""
+                }
+                <div style="margin-top:28px;">${heading("Contact")}</div>
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                  <tr>
-                    <td align="left" valign="middle">
-                      <div style="color:#ffffff;font-family:'Hanken Grotesk',Arial,sans-serif;font-size:19px;font-weight:700;letter-spacing:2.2px;line-height:22px;">POLARIS</div>
-                      <div style="margin-top:3px;color:#8db0ff;font-family:${font};font-size:9px;font-weight:700;letter-spacing:2.7px;line-height:13px;">CONSULTING</div>
-                    </td>
-                    <td align="right" valign="middle" style="color:#b4c2d6;font-family:${font};font-size:10px;font-weight:600;letter-spacing:1.2px;line-height:15px;">WEBSITE ENQUIRY</td>
-                  </tr>
+                  ${detailRow("Email", `<a href="mailto:${email}" style="${link}">${email}</a>`)}
+                  ${detailRow("Phone", `<a href="tel:${escapeHtml(safePhoneLink)}" style="${link}">${phone}</a>`)}
                 </table>
-                <p style="margin:18px 0 0;color:#b4c2d6;font-family:${font};font-size:12px;line-height:18px;">${escapeHtml(company.tagline)}</p>
+                ${
+                  blueprint
+                    ? `<div style="margin-top:28px;">${heading("ERP blueprint")}</div>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${blueprintRows(blueprint)}
+                </table>`
+                    : ""
+                }
               </td>
             </tr>
             <tr>
-              <td class="email-content" style="padding:34px 32px 25px;">
-                <p style="margin:0 0 11px;color:#2b5cf0;font-family:${font};font-size:10px;font-weight:700;letter-spacing:1.5px;line-height:15px;">A NEW LEAD HAS COME IN</p>
-                <h1 class="email-title" style="margin:0;color:#0b1f3a;font-family:'Hanken Grotesk',Arial,sans-serif;font-size:34px;font-weight:600;letter-spacing:-0.8px;line-height:40px;">A new enquiry is here.</h1>
-                <p style="margin:12px 0 0;color:#526277;font-family:${font};font-size:14px;line-height:22px;">Someone has reached out through the Polaris website. Their details are below.</p>
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:20px;">
-                  <tr>
-                    <td style="padding:7px 11px;border:1px solid #dce5ff;border-radius:5px;background:#ecf1fe;color:#1e46c7;font-family:${font};font-size:12px;font-weight:600;line-height:16px;">${interest}</td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-            <tr>
-              <td class="email-content" style="padding:0 32px 25px;">
-                <div style="border:1px solid #e1e7ef;border-radius:8px;overflow:hidden;">
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f5f7fb;">
-                    <tr>
-                      <td style="padding:13px 16px;font-family:${font};font-size:10px;font-weight:700;letter-spacing:1.3px;line-height:15px;color:#46566b;">CONTACT &amp; ERP BLUEPRINT</td>
-                      <td align="right" style="padding:10px 16px;">
-                        <a href="${copyHref}" target="_blank" rel="noopener noreferrer" title="Opens plain text so you can copy all contact and blueprint details" style="display:inline-block;padding:7px 12px;border:1px solid #c5d4f7;border-radius:5px;background:#ffffff;color:#1e46c7;font-family:${font};font-size:11px;font-weight:600;line-height:14px;text-decoration:none;white-space:nowrap;">Copy details</a>
-                      </td>
-                    </tr>
-                  </table>
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                    ${detailRow("Interested in", interest, { first: true })}
-                    ${detailRow("Name", name)}
-                    ${detailRow("Company", business)}
-                    ${detailRow("Email", `<a href="mailto:${email}" style="color:#2b5cf0;text-decoration:none;font-weight:600;">${email}</a>`)}
-                    ${detailRow("Phone", `<a href="tel:${escapeHtml(safePhoneLink)}" style="color:#0b1b2e;text-decoration:none;font-weight:600;">${phone}</a>`)}
-                    ${detailRow("Received", `${escapeHtml(receivedAt)} IST`, { muted: true })}
-                    ${blueprintSection}
-                  </table>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="email-content" style="padding:0 32px 25px;">
-                <div style="padding:19px 20px;border-left:3px solid #2b5cf0;border-radius:0 7px 7px 0;background:#f5f7fb;">
-                  <p style="margin:0 0 10px;color:#2b5cf0;font-family:${font};font-size:10px;font-weight:700;letter-spacing:1.3px;line-height:15px;">MESSAGE</p>
-                  <div style="color:#0b1b2e;font-family:${font};font-size:13px;line-height:21px;overflow-wrap:anywhere;">${messageHtml}</div>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="email-content" style="padding:0 32px 34px;">
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                  <tr>
-                    <td align="center" bgcolor="#2b5cf0" style="border-radius:6px;">
-                      <a href="mailto:${email}" style="display:inline-block;padding:13px 20px;color:#ffffff;font-family:${font};font-size:13px;font-weight:600;line-height:18px;text-decoration:none;">Reply to ${name} &rarr;</a>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-            <tr>
-              <td class="email-footer" style="padding:21px 32px;border-top:1px solid #e1e7ef;background:#ffffff;">
-                <p style="margin:0;color:#0b1f3a;font-family:'Hanken Grotesk',Arial,sans-serif;font-size:14px;font-weight:600;line-height:20px;">${escapeHtml(company.name)}</p>
-                <p style="margin:5px 0 0;color:#526277;font-family:${font};font-size:11px;line-height:18px;">${escapeHtml(company.email)} &nbsp;&middot;&nbsp; ${escapeHtml(company.phoneDisplay)}</p>
-                <p style="margin:12px 0 0;color:#8593a7;font-family:${font};font-size:10px;line-height:16px;">This notification was sent from the Polaris Consulting website enquiry form.</p>
+              <td class="pad" style="padding:24px 32px 0;color:#b4c2d6;font-family:${font};font-size:12px;line-height:20px;">
+                <span style="color:#ffffff;font-family:${display};font-size:15px;">${escapeHtml(company.tagline)}</span><br />
+                ${escapeHtml(company.email)} &nbsp; ${escapeHtml(company.phoneDisplay)}<br />
+                Sent from the enquiry form on the Polaris Consulting website.
               </td>
             </tr>
           </table>
@@ -246,5 +180,9 @@ export function renderEnquiryEmail(input: EnquiryEmailInput) {
     .filter(Boolean)
     .join("\n");
 
-  return { html, text };
+  const attachments = [
+    { filename: "polaris-logo.png", content: LOGO_PNG_BASE64, contentType: "image/png", contentId: LOGO_CID },
+  ];
+
+  return { html, text, attachments };
 }
