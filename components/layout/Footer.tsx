@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
 import { container } from "@/components/ui/Section";
-import { Logo, LogoMark } from "@/components/ui/Logo";
+import { Logo, LogoArt, LogoMark } from "@/components/ui/Logo";
 import { company, navLinks, whatsappLink } from "@/lib/content";
 
 /* Each link is padded to a size a thumb can hit, and the lists take that much less space between their rows. */
@@ -110,9 +110,9 @@ export function Footer() {
             {[0, 1, 2, 3].map((i) => (
               <span
                 key={i}
-                className="flex shrink-0 items-center gap-[4vw] pr-[4vw] font-display text-[26vw] leading-[1.15] font-normal tracking-[-0.05em] whitespace-nowrap text-navy md:text-[13.5vw]"
+                className="flex shrink-0 items-center gap-[4vw] pr-[4vw] text-[26vw] leading-[1.15] whitespace-nowrap md:text-[13.5vw]"
               >
-                {company.name}
+                <LogoArt variant="wordmark" tone="navy" className="h-[0.922em]" />
                 <LogoMark className="size-[0.5em] text-blue" />
               </span>
             ))}

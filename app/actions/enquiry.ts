@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { Resend } from "resend";
 import { company } from "@/lib/content";
+import { renderEnquiryEmail } from "@/lib/email/enquiry-template";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(120),
@@ -60,31 +61,40 @@ export async function submitEnquiry(_prev: EnquiryState, formData: FormData): Pr
   }
 
   const lead = parsed.data;
-  const text = [
-    `Name: ${lead.name}`,
-    `Company: ${lead.company}`,
-    `Phone: ${lead.phone}`,
-    `Email: ${lead.email}`,
-    `Interested in: ${interestLabel[lead.interest]}`,
-    lead.message ? `\nMessage:\n${lead.message}` : null,
-    lead.blueprint ? `\nERP blueprint from the website configurator:\n${lead.blueprint}` : null,
-  ]
-    .filter(Boolean)
-    .join("\n");
+  const { html, text } = renderEnquiryEmail({
+    name: lead.name,
+    company: lead.company,
+    phone: lead.phone,
+    email: lead.email,
+    interest: interestLabel[lead.interest],
+    message: lead.message,
+    blueprint: lead.blueprint,
+  });
 
   const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    console.info("[enquiry] RESEND_API_KEY not set, logging lead instead:\n" + text);
-    return { status: "success" };
+  const from = process.env.ENQUIRY_FROM_EMAIL;
+  const to = process.env.ENQUIRY_TO_EMAIL ?? company.email;
+
+  // Do not tell the visitor the enquiry was sent unless Resend can send it.
+  if (!apiKey || !from || !to) {
+    console.error(
+      "[enquiry] Email configuration is incomplete. Set RESEND_API_KEY and ENQUIRY_FROM_EMAIL; ENQUIRY_TO_EMAIL is optional.",
+    );
+    return {
+      status: "error",
+      message: "Our enquiry form is temporarily unavailable. Please contact us using the details on this page.",
+      values: raw,
+    };
   }
 
   try {
     const resend = new Resend(apiKey);
     const { error } = await resend.emails.send({
-      from: process.env.ENQUIRY_FROM_EMAIL ?? "Polaris Website <onboarding@resend.dev>",
-      to: process.env.ENQUIRY_TO_EMAIL ?? company.email,
+      from,
+      to,
       replyTo: lead.email,
-      subject: `New enquiry: ${lead.company} (${interestLabel[lead.interest]})`,
+      subject: `New enquiry: ${lead.company} (${interestLabel[lead.interest]})`.replace(/[\r\n]+/g, " "),
+      html,
       text,
     });
     if (error) throw new Error(error.message);
